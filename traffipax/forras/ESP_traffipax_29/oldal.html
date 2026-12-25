@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="hu"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tempomat</title>
+<link rel="icon" type="image/png" href="/ikon.png">
+<link rel="apple-touch-icon" href="/ikon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tempomat">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101413">
+<style>
+:root{--i:#101413;--m:#525C58;--l:#CDD4D0;--b:#EEF1EF;--g:#176B42;--y:#FFB81C;--r:#A3201A}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:520px;background:var(--b);color:var(--i);font:17px/1.35 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button,input{font:inherit;color:var(--i);border-radius:0;margin:0}
+button{cursor:pointer;-webkit-appearance:none;appearance:none}
+button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+header{background:var(--i);color:#fff;padding:14px 12px 0;position:sticky;top:0;z-index:2}
+#fs>div{margin:-14px -12px 14px;padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--y);color:var(--i);font-size:16px}
+#fs>div+div{margin-top:-14px}#fs b{font-size:17px}#fs .nf{background:#fff}
+#fs button{min-height:44px;padding:0 16px;border:2px solid var(--i);background:#fff;font-weight:700;font-size:16px;flex:0 0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:0 6px}
+h1{font-size:21px;margin:0}
+#kap{font-size:15px;color:#BAC4BF}#kap.x{color:var(--y);font-weight:700}
+nav{display:flex;margin-top:4px;overflow-x:auto}
+nav button{flex:1 0 auto;min-height:48px;padding:0 6px;border:0;border-bottom:4px solid transparent;background:none;color:#BAC4BF;font-size:15px;font-weight:500}
+nav button[aria-selected=true]{color:#fff;font-weight:700;border-color:var(--y)}
+main>section{padding-bottom:32px}
+h2{font-size:20px;margin:0;padding:22px 20px 8px}
+p{margin:0;padding:10px 20px 0;color:var(--m);font-size:16px}
+.d{background:var(--i);color:#fff;padding:10px 20px 22px}
+.s{font-size:15px;color:var(--m)}.d .s{color:#BAC4BF}
+.f{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.n{font-variant-numeric:tabular-nums;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.u{font-size:18px;font-weight:500;letter-spacing:0}
+.sav{padding:14px 20px;background:var(--g);color:#fff}.sav b{font-size:19px;display:block}
+.sav.ki{background:#38413D}.sav.y{background:var(--y);color:var(--i)}.sav.hb{background:var(--r)}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--l);border-bottom:1px solid var(--l)}
+.k>div{background:#fff;padding:12px 20px}.k .n{font-size:28px}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:6px 20px;background:#fff;border-bottom:1px solid var(--l)}
+.cs{padding:12px 20px}.cs label{padding:0}.cs .f+.f{margin-top:8px}.cs input{flex:1;min-width:0;height:44px;accent-color:var(--g)}
+.r>:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere}.r>b{text-align:right}
+.bt{display:block;width:calc(100% - 40px);margin:12px 20px 0;min-height:52px;border:2px solid var(--i);background:none;font-weight:700;text-align:center;text-decoration:none;color:var(--i);line-height:48px;padding:0}
+.bt.f1{background:var(--i);color:#fff}.bt.v{border-color:var(--r);color:var(--r)}
+.kp{width:84px;height:44px;border:2px solid var(--i);border-radius:22px;background:#fff;font-weight:700;padding:0;flex:none}
+.kp[aria-pressed=true]{background:var(--g);color:#fff}
+.pm{width:44px;height:44px;border:2px solid var(--i);background:#fff;font-size:24px;font-weight:600;line-height:1;padding:0;flex:none}
+.ns{border:0;background:none;padding:0;text-align:left;min-height:48px;display:flex;align-items:center;gap:8px;line-height:1.2}
+.ib{width:24px;height:24px;border-radius:50%;background:var(--i);color:#fff;font:700 15px/24px Georgia,serif;text-align:center;flex:none}
+.e{width:78px;text-align:center;font-size:18px;flex:none}
+.ut{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);background:#fff;padding:12px 20px;min-height:72px;line-height:1.35}
+.ut b{font-size:17px}
+.bu{background:#fff;padding:0 16px 16px;border-bottom:1px solid var(--l)}
+.bu>div{position:relative;background:#FFE3A3;border-radius:14px;padding:14px 16px}
+.bu>div:before{content:"";position:absolute;top:-10px;left:22px;border:solid transparent;border-width:0 11px 11px;border-bottom-color:#FFE3A3}
+.bu p{padding:0 0 10px;color:var(--i);font-size:17px}
+.bu button{display:block;margin-left:auto;min-height:44px;padding:0 18px;border:2px solid var(--i);background:none;font-weight:700}
+.nagy .r{min-height:76px;font-size:17px;hyphens:auto;font-weight:600}.nagy .pm{width:60px;height:60px;font-size:30px}.nagy .e{font-size:24px;width:84px}
+label{display:block;padding:10px 20px 0}
+input[type=text],input[type=password]{display:block;width:100%;height:48px;border:2px solid var(--i);background:#fff;padding:0 12px;margin-top:4px}
+label.c{display:flex;align-items:center;gap:10px;min-height:44px}label.c input{width:22px;height:22px}
+.tb{width:84px;height:84px;border:9px solid #C4261D;border-radius:50%;background:#fff;color:var(--i);display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+svg{display:block;width:100%;background:#DDE3E0}
+#uz{position:fixed;left:12px;right:12px;bottom:16px;max-width:496px;margin:auto;background:var(--i);color:#fff;padding:14px 18px;z-index:3}
+#uz.h{background:var(--r)}
+[hidden]{display:none!important}
+.jo{color:var(--g)}.ro{color:var(--r)}
+.lam{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--l)}
+.lam>div{background:#fff;min-height:64px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:600}
+.lam>div.be{background:var(--g);color:#fff}
+.lam>div.fk{background:var(--r);color:#fff}
+.db rect{fill:#fff;stroke:#7A8580;stroke-width:3}.db .o rect{fill:#D3EBDD;stroke:var(--g)}.db .x rect{fill:#F6D5D2;stroke:var(--r)}.db .w rect{stroke:var(--y);stroke-width:5}
+.db text{font-size:14px;font-weight:700;text-anchor:middle;fill:var(--i)}.db text.q{font-size:12px;font-weight:500}
+.db path{fill:none;stroke:#A3ADA8;stroke-width:3}.db path.o{stroke:var(--g);stroke-dasharray:3 9;stroke-linecap:round;stroke-width:5;animation:m .9s linear infinite}.db path.h{stroke:#C27C00;stroke-dasharray:2 12;stroke-linecap:round;stroke-width:10;animation:h .7s linear infinite}@keyframes h{to{stroke-dashoffset:-14}}
+.db path.x{stroke:var(--r);stroke-dasharray:10 8}
+@keyframes m{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){.db path.o,.db path.h{animation:none}}
+</style></head><body>
+<header><div id="fs" role="alert"></div><div class="top"><h1>Tempomat</h1><span id="kap" role="status">Kapcsolódás…</span></div><nav role="tablist" id="nav"></nav></header>
+<main id="m"></main><div id="uz" role="status" hidden></div>
+<script>
+"use strict";
+const G=/*G*/[],I=/*I*/{},D=/*D*/{},KM=/*K*/{};
+const HANG=[6,7,8,14,15,17];
+const KOD=",Fék|Kuplung|Üres|Megszakadt a CAN-adat|Túl nagy sebességhiba|Gomb|Rossz a tápfeszültség mérése|Hibás gázmarkolat-jel|Gázadás|Nem válaszol a gázjel-áramkör|Túl lassú|Gyorsváltó|Hiányzik a kuplung adata|Hiányzik a sebesség adata|Hiányzik a fokozat adata|Nem válaszol a gázmérő|Túl távol a régi sebesség|Lefagyott és újraindult|Beragadt gomb|Feszültségesés|Hibás az átkapcsoló|CAN-modul hiba|CAN-busz hiba|I2C-busz hiba|Beragadt gyorsváltó-jel|Beragadt fékjel|Kipörgésgátló|Zárlat a gombok vezetékén|Szakadt a gombok vezetéke".slice(1).split("|");
+const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const F=["Műszerek","Útvonal","Korábbi utak","Beállítások","Hibák","Teszt","Wi-Fi","Rendszer"];
+let ful=0,S=null,T=null,L=null,ny=null,pont=[],utOk=0,utolso=0,kuld=0,elozo="",mutat={},huz=null,utF=null,cm=null,UT=null,ud=null,udP=null,utakOk=0;
+const KMS=[...Array(20).keys()].map(i=>i+1).concat([...Array(16).keys()].map(i=>25+i*5),[...Array(30).keys()].map(i=>110+i*10));
+const kmI=k=>KMS.reduce((b,x,i)=>Math.abs(x-k)<Math.abs(KMS[b]-k)?i:b,0);
+const sz=(x,d=0)=>x.toFixed(d).replace(".",",");
+const tavS=m=>m<1000?[Math.round(m/10)*10,"m"]:[sz(m/1000,1),"km"];
+function uz(t,hiba){const u=$("uz");u.textContent=t;u.className=hiba?"h":"";u.hidden=false;clearTimeout(uz.t);uz.t=setTimeout(()=>u.hidden=true,4500)}
+async function p(c,jo){ // parancs az ESP-nek
+  if(kuld)return false;kuld=1;let ok=false;
+  try{const v=await fetch("/p",{method:"POST",headers:{"X-Tempomat":"1"},body:c,signal:AbortSignal.timeout?AbortSignal.timeout(7000):undefined});
+    const t=await v.text();ok=v.ok&&t.startsWith("OK");if(!ok)uz(t.replace(/^ERR ?/,"")||"Nem sikerült.",1);else if(jo)uz(jo)}
+  catch(e){uz("Nincs kapcsolat a tempomattal.",1)}
+  kuld=0;await le();return ok}
+function szet(s){const o={};(s||"").split(" ").forEach(x=>{const m=x.match(/^([a-z]+)(.*)$/);if(m)o[m[1]]=m[2]});return o}
+async function le(){
+  try{const v=await fetch("/a.json",{cache:"no-store",signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});S=await v.json();utolso=Date.now();
+    T=S.t?szet(S.t):null;L=null;if(T&&S.l){L={};S.l.split(" ").forEach(x=>{const[a,b]=x.split("=");L[+a]=+b})}}
+  catch(e){if(Date.now()-utolso>5000)S=null}
+  rajz()}
+const mozog=()=>T?(+T.v>0||+T.r>0):!!(S&&S.fix&&S.v>=3);
+const kapcs=(n,k,be,le)=>`<div class="r"><span>${n}</span><button class="kp" data-p="${k} ${be?0:1}" aria-pressed="${!!be}" aria-label="${n}">${be?"BE":"KI"}</button></div>`;
+const ket=(a,b)=>`<div class="r"><span>${a}</span><b>${b}</b></div>`;
+const cel=(a,b,u="")=>`<div><div class="s">${a}</div><div class="n">${b} <span class="u">${u}</span></div></div>`;
+function ert(r,x){const[,,,,,m,d,u]=r;return x==null||isNaN(x)?"–":d==-1?(x?"BE":"KI"):d==-2?(x?"VAN":"NINCS"):sz(x*m,d)+(u?" "+u:"")}
+function nav(){$("nav").innerHTML=F.map((f,i)=>`<button role="tab" data-f="${i}" aria-selected="${i==ful}">${f}</button>`).join("");const n=$("nav"),b=n.children[ful];n.scrollLeft=b.offsetLeft-n.offsetLeft-(n.clientWidth-b.offsetWidth)/2}
+const V=[
+()=>{const v=T?+T.v:S.fix?Math.round(S.v):null,c=T?+T.c:0,l=T?(T.l||"0"):"0",e=T?+T.e:0;let s=`<div class="d"><div class="f" style="align-items:flex-end"><div class="n" style="font-size:112px">${v==null?"–":v} <span class="u">km/h</span></div>`;
+  if(T)s+=`<div style="text-align:right"><div class="s">Fokozat</div><div class="n" style="font-size:60px">${h(T.g||"–")}</div></div>`;s+="</div>";
+  if(T)s+=`<div class="f" style="margin-top:12px"><span class="s">Fordulat</span><span class="n" style="font-size:24px">${+T.r} <span class="u">1/min</span></span></div><div style="height:14px;background:#38413D;margin-top:6px"><div style="height:14px;background:var(--y);width:${Math.min(100,T.r/120)}%"></div></div>`;
+  s+="</div>";
+  if(!T)return s+`<div class="sav ki"><b>A tempomatprogram még nem küld adatot</b>A sebesség a GPS-ből jön.</div>`+cam(1)+gps()+gpsIdo();
+  s+=`<div class="sav ${c?"":"ki"} f"><div><b>Tempomat ${c?"bekapcsolva":"kikapcsolva"}</b>Limiter: ${l[0]=="0"?"kikapcsolva":(l[0]=="2"?"túlnyomva, ":"")+h(l.slice(2))+" km/h"}</div>${c?`<div class="n" style="font-size:44px">${c} <span class="u">km/h</span></div>`:""}</div>`;
+  s+=hibas(tesztek(),1);
+  if(T.k)s+=`<div class="sav y">Kikapcsolt: ${h(KOD[+T.k-1]||T.k)}</div>`;
+  s+=`<div class="k">${cel("Hűtővíz",h(T.w),"°C")+cel("Szívott levegő",h(T.i),"°C")+cel("Menetmód",["STD","A","B"][+T.m]||"–")+cel("Kipörgésgátló",+T.tc?"Beavatkozik":"Rendben")}</div>`+cam(1);
+  return s+ket("Tárolt motorhibák",e?e+" db":"nincs")+gpsIdo()},
+()=>{const j=pontok();let s=cam(0)+(utF&&!utF[1]&&utF[0]>0?`<div class="sav ki"><b>A legutóbbi út még rövid: ${sz(utF[0],1)} km</b>${S.mkm} km-től számít útnak, addig nem küldi el.</div>`:"")+terkep(pont,1)+`<div class="k">${cel("Mai út",sz(j.km,1),"km")+cel("Menetidő",Math.floor(j.t/3600)+":"+String(Math.floor(j.t/60)%60).padStart(2,"0"),"óra")+cel("Átlag",j.t>30?Math.round(j.km/j.t*3600):"–","km/h")+cel("Legnagyobb",j.max||"–","km/h")}</div>`+(j.mn==null?"":`<div class="k">${cel("Emelkedés",Math.round(j.fel),"m")+cel("Ereszkedés",Math.round(j.le),"m")+cel("Legalacsonyabb",Math.round(j.mn),"m")+cel("Legmagasabb",Math.round(j.mx),"m")}</div>`);
+  s+=pont.length?`<button class="bt f1" data-g="1"${S.mf||gfut?" disabled":""}>${gfut?"Letöltés…":S.mf?"Az ESP éppen ment, várj egy kicsit…":"Mai út letöltése a telefonra"}</button><p>Ehhez nem kell internet, elég a tempomat hálózata.</p>${navigator.standalone?"<p>Ha az ikonról megnyitva nem indul el a letöltés, nyisd meg Safariban: http://192.168.4.1</p>":""}`:`<p>${utOk?S.mkm?`Még nincs ${S.mkm} km-nél hosszabb út.`:"Még nincs rögzített út.":"Az út betöltése…"}</p>`;
+  s+="<h2>Küldés Wi-Fin</h2>"+kapcs("Automatikus küldés","auto",S.auto)+`<p>${!S.gs?"Még nincs beállítva, hova küldje.":S.auto?"Ha a tempomat internetes Wi-Fire csatlakozik, magától elküldi az utat a Drive-ba és e-mailben.":"Nem küld el semmit. Az út a tempomatban marad, és innen töltheted le."}</p>`+cimek();
+  return s+"<h2>Rögzítés</h2>"+kapcs("Útvonal rögzítése","rec",S.rec)+minKm()+pontTav()+kapcs("Traffipax-figyelmeztetés","cam",S.cam)+memSor()+gps()+gpsIdo()},
+()=>korabbi(),
+()=>{const mz=mozog(),hg=T&&+T.a>0;
+  if(!T||!L)return`<div class="sav ki"><b>A beállítások még nem érhetők el</b>A tempomatprogram még nem küldi őket. A magyarázatokat már megnézheted.</div>`+lista(0);
+  if(mz&&hg)return`<div class="sav y"><b>Hangolás bekapcsolva</b>Egy nyomás egy kis lépés. Figyelj az útra!</div><div class="d k" style="background:var(--i);border:0;padding:0"><div style="background:none">${`<div class="s">Beállított</div><div class="n" style="font-size:52px">${+T.c||"–"}</div>`}</div><div style="background:none"><div class="s">Most</div><div class="n" style="font-size:52px">${+T.v}</div></div></div><div class="nagy">${G[1][1].filter(r=>HANG.includes(r[0])).map(r=>sor(r,1,1)).join("")}</div><button class="bt" data-p="nano V">Vissza az indulási értékekre</button><button class="bt f1" data-p="nano H0">Jó így, hangolás kikapcsolása</button><p>A többi beállítás csak álló motornál módosítható.</p>`;
+  return(mz?`<div class="sav ki"><b>Menet közben csak nézheted</b>Állítani álló, leállított motornál tudsz.</div>`:`<div class="sav"><b>Áll a motor, minden állítható</b>Az új érték azonnal mentődik.</div>`)+(mz?"":kapcs("Hangolás menet közben","hang",hg)+`<p>${hg?"Menet közben hat szabályzó érték állítható. Ha jó a beállítás, kapcsold ki.":"Menet közben csak nézni lehet, semmi nem állítható."}</p>`)+lista(!mz)},
+()=>{const d=(S.d||"").split(" ").filter(x=>x),n=(S.n||"").split(" ").filter(x=>x),a=T&&!mozog();
+  if(!T)return`<div class="sav ki"><b>A hibák még nem érhetők el</b>A tempomatprogram még nem küldi őket.</div>`;
+  return"<h2>A motor hibakódjai</h2>"+(d.length?d.map(x=>magy("d"+x,`<b>${h(x)}</b>`,"",dtc(x))).join(""):ket("Nincs kiolvasott kód",""))+(a?`<button class="bt" data-p="nano D">Hibakódok kiolvasása</button>`+(d.length?`<button class="bt" data-p="nano C" data-k="Biztosan törlöd a motor hibakódjait?">Motorhibák törlése</button>`:""):"")+"<h2>A tempomat naplója</h2>"+(n.length?n.map((x,j)=>{const[k,v]=x.split("/");return magy("k"+j,h(KOD[k-1]||k),v=="255"?"indításkor":h(v)+" km/h",KM[k]||"Ismeretlen kód.")}).join(""):ket("Nincs bejegyzés",""))+(a&&n.length?`<button class="bt" data-p="nano N" data-k="Biztosan törlöd a naplót?">Napló törlése</button>`:"")+(a?"":"<p>Törölni csak álló, leállított motornál lehet.</p>")},
+()=>teszt(),
+()=>`<h2>Hálózatok a frissítéshez</h2>`+(S.w.some(x=>x)?S.w.map((x,i)=>x?`<div class="r"><span><b>${h(x)}</b>${S.sta==2&&S.ssid==x?'<br><span class="s">Most erre csatlakozik</span>':""}</span><button class="kp" style="border-radius:0" data-p="wifi- ${i}" data-k="Biztosan törlöd ezt a hálózatot: ${h(x)}?">Törlés</button></div>`:"").join(""):ket("Nincs mentett hálózat",""))+`<h2>Új hálózat hozzáadása</h2><form id="fw"><label>Hálózat vagy hotspot neve<input type="text" name="n" maxlength="32" autocapitalize="off" autocorrect="off" autocomplete="off"></label><label>Jelszó<input type="password" name="p" maxlength="63" autocomplete="off"></label><label class="c"><input type="checkbox" data-m="fw">Jelszó mutatása</label><button class="bt f1">Hálózat mentése</button></form><p>Ezen keresztül tölti le a frissítést. iPhone-hotspotnál kapcsold be a „Kompatibilitás maximalizálása” kapcsolót.</p><h2>A tempomat saját hálózata</h2>`+ket("Mostani neve",h(S.ap))+kapcs("Rejtett hálózat","rejt",S.rejt)+ket("Egyszerre csatlakozhat","1 telefon")+ket("Kikapcsol, ha nem használod","5 perc után")+`<h2>Név és jelszó módosítása</h2><form id="fa"><label>Hálózat neve<input type="text" name="n" maxlength="32" value="${h(S.ap)}" autocapitalize="off" autocorrect="off" autocomplete="off"></label><label>Új jelszó (legalább 8 karakter)<input type="password" name="p" maxlength="63" autocomplete="new-password"></label><label>Új jelszó még egyszer<input type="password" name="q" maxlength="63" autocomplete="new-password"></label><label class="c"><input type="checkbox" data-m="fa">Jelszó mutatása</label><button class="bt f1">Név és jelszó mentése</button></form><p>Ha csak a nevet írod át, a jelszót hagyd üresen. Mentés után a telefonnal újra kell csatlakozni.</p>`,
+()=>`<h2>Helyjeladó lopás ellen</h2>`+ket("Bluetooth-helyjeladó","Még nincs kész")+"<h2>Programok</h2>"+ket("Wi-Fi és GPS (ESP)",S.ver)+ket("Tempomat (Nano R4)",S.nv>=0?S.nv:"nem jelentkezik")+`<button class="bt" data-p="friss" data-j="Keresem a frissítést.">Frissítés keresése</button><p>${S.sta==0?"Az internetes Wi-Fi most ki van kapcsolva.":S.sta==1?"Ismert Wi-Fit keresek. A kapcsolat a telefonnal közben megszakadhat.":"Csatlakozva: "+h(S.ssid)+". "+(S.gh>S.ver?"Van újabb: "+S.gh+".":S.gh>0?"A legfrissebb van fent.":"Ellenőrzés…")}</p><h2>Visszaállítás</h2><p style="padding-top:0">Minden beállítás és kapcsoló az alapértékre áll. A hálózatok, a jelszó és a címzettek megmaradnak.</p><button class="bt v" data-p="gyari" data-k="Biztosan visszaállítasz mindent az alapértékre?">Gyári visszaállítás</button>`+ket("Működik",Math.floor(S.up/60)+" perce")];
+const gpsIdo=()=>ket("GPS-idő",S.gt?new Date(S.gt*1000).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit"}):"–");
+const gps=()=>ket("GPS",S.sim?"szimuláció":!S.hz?"nem válaszol":S.sat+" műhold, "+(S.fix?"megvan a hely":"még keresi a helyet"));
+function cam(kicsi){if(!S.cam)return kicsi?ket("Traffipax-figyelmeztetés","kikapcsolva"):`<div class="sav ki"><b>A traffipax-figyelmeztetés ki van kapcsolva</b></div>`;
+  if(S.kt>=0){const[a,b]=tavS(S.kt),pi=S.sz=="R";if(kicsi)return`<div class="sav ${pi?"hb":""} f"><b>Traffipax ${a} ${b} múlva</b><b>${S.kh?S.kh+" km/h":""}</b></div>`;
+    return`<div class="sav ${pi?"hb":""} f"><div><b>Traffipax előtted</b><div class="n" style="font-size:52px">${a} <span class="u">${b}</span></div>${S.v>5?"Kb. "+Math.round(S.kt/S.v*3.6)+" másodperc"+(S.kh?pi?", lassíts!":", rendben a sebességed":""):""}</div>${S.kh?`<div class="tb n">${S.kh}</div>`:""}</div>`}
+  const t=!S.fix?"Nincs GPS-jel":S.lt>=0?tavS(S.lt).join(" "):"–";return kicsi?ket("Legközelebbi traffipax",t):`<div class="sav ki"><b>Nincs traffipax előtted</b>${S.fix?"A legközelebbi légvonalban "+t+" távolságra van.":"Nincs GPS-jel."}</div>`}
+function sor(r,be,nagy){const[i,n,lo,hi]=r,x=L?L[i]:null;let s=`<div class="r">`+(nagy?`<span>${n}</span>`:`<button class="ns" data-i="${i}" aria-expanded="${ny==i}" aria-label="${n}: mire jó?"><span>${n}</span><span class="ib" aria-hidden="true">i</span></button>`);
+  const ok=be&&x!=null;if(ok)s+=`<button class="pm" data-s="${i},-1" aria-label="${n} csökkentése" ${x<=lo?"disabled":""}>−</button>`;s+=`<span class="e n">${ert(r,x)}</span>`;if(ok)s+=`<button class="pm" data-s="${i},1" aria-label="${n} növelése" ${x>=hi?"disabled":""}>+</button>`;s+="</div>";
+  if(!nagy&&ny==i){const q=I[n],b=r[6]<0,f=(t,e)=>{if(!b)return`<b>${e}</b> ${t}`;const k=t.indexOf(":");return`<b>${t.slice(0,k+1)}</b>${t.slice(k+1)}`};s+=`<div class="bu"><div><p>${q[0]}</p><p>${f(q[1],"Ha feljebb veszed:")}</p><p>${f(q[2],"Ha lejjebb veszed:")}</p><button data-i="${i}">Értem</button></div></div>`}
+  return s}
+const lista=be=>G.map(g=>`<h2>${g[0]}</h2>`+g[1].map(r=>sor(r,be)).join("")).join("");
+const magy=(id,a,b,t)=>`<div class="r"><button class="ns" data-b="${h(id)}" aria-expanded="${ny==id}"><span>${a}</span><span class="ib" aria-hidden="true">i</span></button><b>${b}</b></div>`+(ny==id?`<div class="bu"><div><p>${t}</p><button data-b="${h(id)}">Értem</button></div></div>`:"");
+const HOL={P:"a motorról",C:"a futóműről vagy az ABS-ről",B:"a karosszériáról",U:"az adatvezetékekről"};
+const dtc=x=>D[x]?D[x][0]+"</p><p><b>Mit nézz meg:</b> "+D[x][1]:"Erről a kódról nincs leírásom. A betűje szerint "+(HOL[x[0]]||"a járműről")+" szól."+(x[1]=="1"||x[1]=="3"?" Ez gyártói kód lehet, a Yamaha szervizkönyvében keresd.":"");
+let tfut=-1,tora=0;
+function tesztek(){const X=T&&S.x?szet(S.x):null,H=T?+T.h||0:0,BT={ads:16,mcp:32,ts:1,can:6},e=(k,a,b)=>H&BT[k]?[0,b]:!X||X[k]==null?null:+X[k]==1?[1,a]:+X[k]==0?[0,b]:null;
+  return[["ESP","ESP",[S.heap>40000?1:0,S.heap>40000?"Rendben, "+Math.round(S.heap/1024)+" KB szabad memória":"Kevés a szabad memória"],"A Wi-Fi és a GPS agya. Ha ezt látod, él."],
+  ["GPS","GPS",S.hz>0?[1,S.fix?"Rendben, "+S.sat+" műhold":"A modul él, de még nincs jel. Vidd szabad ég alá."]:S.sim?[1,"Szimuláció fut"]:[0,"A GPS-modul nem küld adatot"],"Megmondja, hol vagy és mennyivel mész."],
+  ["NANO","Nano",S.nel?[1,"Rendben"+(S.nv>=0?", "+S.nv+". verzió":"")]:[0,"A Nano nem válaszol"],"Ez vezérli a gázt."],
+  ["ADS","ADS",e("ads","Rendben, méri a gázmarkolatot","Nem válaszol, vagy rosszat mér"),"Ez a csip méri, mennyire tekered a gázt."],
+  ["MCP","MCP",e("mcp","Rendben, adja a gázjelet","Nem válaszol, vagy rossz a jele"),"Ez a csip adja a gázjelet a tempomatnál."],
+  ["TS5A","TS5A",e("ts","Rendben, átkapcsol és vissza","Nem kapcsol át rendesen"),"Ez a kapcsoló választ a te gázod és a tempomaté között."],
+  ["CAN","CAN",e("can","Rendben, jön a motor adata","Nem jön adat a motortól. A gyújtás rajta van?"),"Ezen a vezetéken beszél a motor: sebesség, fordulat, kuplung."]]}
+// az adatok utja: [vonalak, cim, magyarazat az elo ertekekkel]
+let af=-1,aora=0;
+function utak(X){const n="Most még nem látom az értékét.",sn={G:"zöld",R:"piros",O:"narancs"}[S.sz]||"nem világít";return[
+  [["gps"],"GPS → ESP",S.fix?"Itt vagy, és "+Math.round(S.v)+" km/h-val mész. Ezt küldi.":"Helyet és sebességet küldene, de most nincs jele."],
+  [["en"],"ESP → Nano","Megmondja, hogyan világítson a lámpa a traffipaxnál. Most: "+sn+"."],
+  [["mc","cn"],"Motor → CAN → Nano",T?`A motor adatai: ${+T.v} km/h, ${+T.r} fordulat, fokozat: ${h(T.g||"–")}.`:"A motor sebessége, fordulata és fokozata. "+n],
+  [["ga","an"],"Gázkar → ADS → Nano","Az ADS megméri, mennyire tekered a gázt. "+(X&&X.gaz!=null?"Most "+(+X.gaz)+"%.":n)],
+  [["nm"],"Nano → MCP",T?+T.c?"A Nano kiszámolja, mennyi gáz kell a "+(+T.c)+" km/h-hoz, és az MCP ebből gázjelet csinál.":"Itt csinálna gázjelet a tempomat, de most ki van kapcsolva.":"A Nano kiszámolja a gázt, az MCP ebből gázjelet csinál. "+n],
+  [T&&+T.c>0?["mt","tm"]:["gt","tm"],"TS5A → Motor",T&&+T.c>0?"Az átkapcsoló most a tempomat gázjelét engedi a motorhoz.":"Az átkapcsoló a te gázkarodat engedi a motorhoz. Ha a tempomat dolgozik, akkor az övét."],
+  [["ne","tel"],"Nano → ESP → Telefon","A Nano elküldi az adatait az ESP-nek, az ESP pedig Wi-Fin a telefonodnak. Ezt nézed most."]]}
+function utIndul(){clearInterval(aora);if(af>=0){af=-1;rajz();return}af=0;rajz();aora=setInterval(()=>{if(++af>6||ful!=5){clearInterval(aora);af=-1}rajz()},4500)}
+function hibas(E,rov){const x=E.filter(e=>e[2]&&!e[2][0]&&e[1]!="ESP"&&(!rov||e[1]!="GPS"));if(!x.length)return"";const n=x.map(e=>e[1]),i2=n.includes("ADS")&&n.includes("MCP");
+  return`<div class="sav hb"><b>Hibás egység: ${n.join(", ")}</b>${rov?"Részletek a Teszt fülön.":(i2?"Az ADS és az MCP egyszerre hibázik, ezért inkább a közös vezetékük vagy a tápjuk a rossz. ":"")+x.map(e=>e[2][1]+".").join(" ")}</div>`}
+function teszt(){const E=tesztek(),X=T&&S.x?szet(S.x):null,f=i=>{if(tfut>=0){if(i==tfut)return"w";if(i>tfut)return""}const e=E[i][2];return e?e[0]?"o":"x":""};
+  const jo=i=>f(i)=="o"||f(i)=="x",dob=(i,x,y,n)=>{const c=i<0?"":f(i);return`<g class="${c}"><rect x="${x}" y="${y}" width="74" height="48" rx="6"/><text x="${x+37}" y="${y+(i>=0&&jo(i)?21:29)}">${n||E[i][1]}</text>${i>=0&&jo(i)?`<text class="q" x="${x+37}" y="${y+38}">${c=="o"?"jó":"HIBÁS"}</text>`:""}</g>`};
+  const U=utak(X),kt=af>=0?U[af]:null,v=(id,i,d)=>`<path class="${kt?kt[0].includes(id)?"h":"":i==9?"":f(i)=="w"?"":f(i)}" d="${d}"/>`,cr=T&&+T.c>0;
+  let s=hibas(E);
+  s+=`<svg class="db" viewBox="0 0 390 268" role="img" aria-label="A tempomat részei, és hogy merre megy köztük az adat" style="background:var(--b)">${v("gps",1,"M43 210 V160")+v("en",2,"M80 126 H106")+v("ne",2,"M108 142 H84")+v("tel",0,"M43 110 V60")+v("mc",6,"M308 34 H186")+v("cn",6,"M145 58 V106")+v("ga",3,"M308 234 H186")+v("an",3,"M145 210 V162")+v("nm",4,"M182 134 H206")+v("mt",kt||cr?4:9,"M282 134 H308")+v("gt",kt||!cr?5:9,"M347 210 V162")+v("tm",5,"M347 110 V62")}${dob(-1,6,10,"Telefon")+dob(0,6,110)+dob(1,6,210)+dob(6,108,10)+dob(2,108,110)+dob(3,108,210)+dob(4,208,110)+dob(5,310,110)+dob(-1,310,10,"Motor")+dob(-1,310,210,"Gázkar")}</svg>`;
+  if(kt)s+=`<div class="sav y" style="min-height:104px"><b>${af+1}. ${kt[1]}</b>${kt[2]}</div>`;
+  s+=`<button class="bt" data-u="1">${af>=0?"Leállítás":"Mutasd az adatok útját"}</button>`;
+  s+=`<button class="bt f1" data-t="1" ${tfut>=0?"disabled":""}>${tfut>=0?"Teszt fut: "+E[Math.min(tfut,6)][1]:"Teszt indítása"}</button><p>Álló, leállított motornál, gyújtással teszteld.</p><h2>Eredmény</h2>`;
+  s+=E.map((e,i)=>{const a=f(i);return magy("t"+i,`<b>${e[1]}</b><br><span class="s ${a=="o"?"jo":a=="x"?"ro":""}">${a=="w"?"Ellenőrzöm…":tfut>=0&&i>tfut?"Vár":e[2]?e[2][1]:"A tempomatprogram még nem küldi"}</span>`,a=="o"?"✓":a=="x"?"Hiba":"–",e[3])}).join("");
+  s+="<h2>Bemenetek élőben</h2><p style='padding:0 20px 10px'>Húzd meg, nyomd meg: a kockának ki kell gyulladnia.</p>";
+  if(!X)return s+`<div class="sav ki">Ehhez a tempomatprogramnak kell küldenie az adatokat.</div>`;
+  const g=+X.gomb,l=(n,b)=>`<div class="${b?"be":""}">${n}</div>`;
+  s+=`<div class="lam">${l("Fék",+X.fek)+l("Kuplung",+X.kup)+l("Gyorsváltó",+X.qs)+l("CRUISE",g==1)+l("Plusz",g==2)+l("Mínusz",g==3)}</div>`+(g>4?`<div class="sav hb">${KM[g==5?28:29]}</div>`:"");
+  s+=`<div class="r"><span>Gázmarkolat<span style="display:block;height:14px;background:var(--l);margin-top:6px"><span style="display:block;height:14px;width:${Math.max(0,Math.min(100,+X.gaz||0))}%;background:var(--g)"></span></span></span><b>${+X.gaz||0}%</b></div>`;
+  return s+(X.vdd?ket("5 voltos táp",sz(X.vdd/100,2)+" V"):"")+(X.akku?ket("Akkumulátor",sz(X.akku/10,1)+" V"):"")+`<button class="bt" data-p="nano TL" data-j="A lámpa most végigmegy a színeken.">Lámpa kipróbálása</button>`}
+async function tesztIndul(){if(T&&!mozog())await p("nano T1");tfut=0;rajz();clearInterval(tora);tora=setInterval(()=>{if(++tfut>6){clearInterval(tora);tfut=-1}rajz()},900)}
+const tz=()=>-new Date().getTimezoneOffset();
+function tav(a,b){const x=(b[2]-a[2])*Math.cos((a[1]+b[1])/2e6*Math.PI/180),y=b[1]-a[1];return Math.hypot(x,y)*.111195}
+function pontok(P=pont){let km=0,t=0,max=0;const mg=[];for(let i=0;i<P.length;i++){const q=P[i];max=Math.max(max,q[3]);mg.push(q[4]);if(i){const e=P[i-1],d=q[0]-e[0];if(d>=0&&d<=600){km+=tav(e,q)/1000;if(q[3]>0||e[3]>0)t+=d}}}
+  // magasság: 5 pontos átlag + 5 m-es küszöb (mint a Google-programban)
+  let fel=0,le=0,mn=1e9,mx=-1e9,a=null;const n=mg.length;for(let i=0;i<n;i++){let s=0,c=0;for(let k=Math.max(0,i-2);k<=Math.min(n-1,i+2);k++){s+=mg[k];c++}const m=s/c;mn=Math.min(mn,m);mx=Math.max(mx,m);if(a===null)a=m;else if(m-a>=5){fel+=m-a;a=m}else if(a-m>=5){le+=a-m;a=m}}
+  return{km,t,max,fel,le,mn:n?mn:null,mx:n?mx:null}}
+function terkep(P,el){const W=390,H=230,q=P.slice();if(el&&S.fix&&S.la)q.push([1e10,S.la,S.lo,0]);if(q.length<2)return"";
+  const k=Math.cos(q[0][1]/1e6*Math.PI/180),X=q.map(a=>a[2]*k),Y=q.map(a=>-a[1]);const mn=a=>a.reduce((x,y)=>Math.min(x,y)),mx=a=>a.reduce((x,y)=>Math.max(x,y));
+  const x0=mn(X),x1=mx(X),y0=mn(Y),y1=mx(Y),m=Math.min((W-50)/Math.max(x1-x0,500),(H-50)/Math.max(y1-y0,500)),fx=x=>((x-(x0+x1)/2)*m+W/2).toFixed(1),fy=y=>((y-(y0+y1)/2)*m+H/2).toFixed(1);
+  let d="",o=null;P.forEach((a,i)=>{d+=(!o||a[0]-o[0]>600||a[0]<o[0]?"M":"L")+fx(X[i])+" "+fy(Y[i]);o=a});
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Az út rajza"><path d="${d}" fill="none" stroke="#101413" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  if(P.length)s+=`<circle cx="${fx(X[0])}" cy="${fy(Y[0])}" r="7" fill="#fff" stroke="#101413" stroke-width="4"/>`;const u=q.length-1;s+=`<circle cx="${fx(X[u])}" cy="${fy(Y[u])}" r="10" fill="#FFB81C" stroke="#101413" stroke-width="4"/></svg>`;
+  return s+`<p style="padding-bottom:10px">Fehér pont: indulás. Sárga pont: ${el?"itt vagy":"érkezés"}. Észak felfelé van.</p>`}
+const memSor=()=>{const m=S.mem,KB=48;if(m>=100)return ket("Memória","tele, a legrégebbit írja felül");const km=Math.round((100-m)/100*5500*(S.tav||70)*.7/1000);return ket("Betelt a memóriából",`${m}% (${Math.round(m*KB/100)} / ${KB} KB, még kb. ${km} km)`)};
+const TAVS=[5,10,15,20,25,30,40,50,60,70,80,90,100,120,140,160,180,200];
+const tvI=k=>TAVS.reduce((b,x,i)=>Math.abs(x-k)<Math.abs(TAVS[b]-k)?i:b,0);
+function pontTav(){const k=S.tav||70,i=tvI(k);return`<div class="r cs"><div><div class="f"><label for="tv">Pontok távolsága</label><b id="tvt">${k} m</b></div><div class="f"><button class="pm" data-tv="-1" aria-label="Sűrűbb"${i<1?" disabled":""}>−</button><input type="range" id="tv" min="0" max="${TAVS.length-1}" step="1" value="${i}" aria-valuetext="${k} m"><button class="pm" data-tv="1" aria-label="Ritkább"${i>=TAVS.length-1?" disabled":""}>+</button></div></div></div><p>Ennyi méterenként tesz egy pontot az útra. Kanyarban sűrűbben, egyenesben ritkábban. Kb. ${sz(k*5.5,0)} km fér el ennyi ponttal (kanyaros úton kevesebb).</p>`}
+async function tvMent(i){const k=TAVS[Math.max(0,Math.min(TAVS.length-1,i))];await p("tav "+k,"Elmentve: "+k+" m");huz=null;elozo="";rajz()}
+const MS=[...Array(10).keys()].map(i=>50+i*50).concat([600,700,800,900,1000],[...Array(16).keys()].map(i=>1250+i*250));
+const msI=k=>MS.reduce((b,x,i)=>Math.abs(x-k)<Math.abs(MS[b]-k)?i:b,0);
+const mT=m=>m<1000?m+" m":sz(m/1000,m%1000?2:0)+" km";
+function cimek(){let s="<h2>Kinek küldje még?</h2>";const C=S.cim||[];
+  for(let i=0;i<3;i++){const c=C[i]||["",0,24,500];
+    s+=c[0]?`<div class="r"><span><b>${h(c[0])}</b></span><button class="kp" data-p="cimbe ${i} ${c[1]?0:1}" aria-pressed="${!!c[1]}" aria-label="${h(c[0])} küldése">${c[1]?"BE":"KI"}</button><button class="pm" data-c="${i}" aria-label="${h(c[0])} beállításai">…</button></div>`
+      :`<div class="r"><span class="s">Üres hely</span><button class="kp" style="width:auto;padding:0 14px" data-c="${i}">Hozzáadás</button></div>`}
+  return s+"<p>A címzettek külön levelet kapnak, és mindegyiknél beállíthatod, mi kerüljön bele. Módosítani csak álló motornál lehet.</p>"}
+function cmRajz(){const c=cm,kk=(n,k,v)=>`<div class="r"><span>${n}</span><button class="kp" data-cm="${k}" aria-pressed="${!!v}" aria-label="${n}">${v?"BE":"KI"}</button></div>`;
+  let s=`<h2>${c.uj?"Új címzett":"Címzett beállításai"}</h2><label>E-mail-cím<input type="text" id="ca" inputmode="email" maxlength="64" autocapitalize="off" autocorrect="off" autocomplete="off" value="${h(c.a)}"></label><p>Mindig benne van: a dátum, az érkezés ideje, a km, a szintemelkedés, a térképkép és a GPX.</p><h2>Mi kerüljön bele?</h2>`
+   +kk("Sebesség","seb",c.f&1)+kk("Pontok időpontja","ido",c.f&2)+kk("Menetidő","mt",c.f&4)+(!(c.f&1)&&(c.f&6)?"<p><b>Ebből a sebesség kiszámolható.</b></p>":"")
+   +"<h2>Mit hagyjunk ki?</h2>"+kk("Út elejének kihagyása","el",c.f&16)+kk("Út végének kihagyása","ve",c.f&8)
+   +`<div class="r cs"><div><div class="f"><label for="cmm">Mennyi maradjon ki</label><b id="cmt">${mT(c.m)}</b></div><div class="f"><button class="pm" data-cmm="-1" aria-label="Kevesebb">−</button><input type="range" id="cmm" min="0" max="${MS.length-1}" step="1" value="${msI(c.m)}" aria-valuetext="${mT(c.m)}"><button class="pm" data-cmm="1" aria-label="Több">+</button></div></div></div><p>Minden útnál külön, a megtett távolság szerint hagyja ki az eleje és / vagy a vége, a térképről és a linkekről is.</p>`
+   +`<button class="bt f1" data-cmx="ment">Mentés</button><button class="bt" data-cmx="meg">Mégse</button>`+(c.uj?"":`<button class="bt v" data-cmx="torol">Cím törlése</button>`);
+  $("m").innerHTML=`<section>${s}</section>`;scrollTo(0,0)}
+async function cmMuvelet(x){
+  if(x=="meg"){cm=null;elozo="";rajz();return}
+  const a=($("ca")?$("ca").value:cm.a).trim();cm.a=a;
+  if(x=="torol"){if(!mutat.ct){mutat.ct=1;uz("Biztosan törlöd: "+a+"? Ha igen, nyomd meg még egyszer.");setTimeout(()=>delete mutat.ct,4500);return}delete mutat.ct;if(await p("cim- "+cm.i,"Törölve.")){cm=null;elozo="";rajz()}return}
+  if(a.length>64||!/^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(a))return uz("Ez nem tűnik érvényes e-mail-címnek. Csak angol betű, szám és . _ % + - lehet benne.",1);
+  if(!mutat.cm){mutat.cm=1;uz("A címet így mented: "+a+". Ha jó, nyomd meg még egyszer a Mentést.");setTimeout(()=>delete mutat.cm,6000);return}
+  delete mutat.cm;const o=(S.cim||[])[cm.i],be=!cm.uj&&o&&o[1]?1:cm.uj?1:0;
+  if(await p("cim "+cm.i+" "+be+" "+cm.f+" "+cm.m+"\n"+a,"Elmentve: "+a)){cm=null;elozo="";rajz()}}
+const oraP=s=>Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0");
+const idoS=t=>new Date(t*1000).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
+function korabbi(){
+  if(ud!=null&&UT&&UT[ud]){const x=UT[ud],km=x[2]/10,t=x[3];
+    return`<button class="bt" data-ub="1">← Vissza a listához</button><h2>${idoS(x[0])} – ${new Date(x[1]*1000).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</h2>`+(udP?terkep(udP,0):"<p>A rajz betöltése…</p>")
+     +`<div class="k">${cel("Távolság",sz(km,1),"km")+cel("Menetidő",oraP(t),"óra")+cel("Átlag",t>30?Math.round(km/t*3600):"–","km/h")+cel("Legnagyobb",x[4]||"–","km/h")}</div><div class="k">${cel("Emelkedés",x[5],"m")+cel("Ereszkedés",x[6],"m")+cel("Legalacsonyabb",x[7],"m")+cel("Legmagasabb",x[8],"m")}</div>`
+     +(x[9]?"<p>Az eleje hiányzik: a memória már felülírta.</p>":"")+`<button class="bt f1" data-ug="1"${gfut||S.mf?" disabled":""}>${gfut?"Letöltés…":"Út letöltése GPX-ben"}</button><p>Ehhez nem kell internet, elég a tempomat hálózata.</p>`}
+  if(!UT)return`<p>${utakOk?"Nem sikerült betölteni a listát.":"Az utak betöltése…"}</p>`;
+  if(!UT.length)return`<p>${S.mkm?`Még nincs ${S.mkm} km-nél hosszabb út.`:"Még nincs rögzített út."}</p>`;
+  return"<h2>Korábbi utak</h2>"+UT.map((x,i)=>i).reverse().map(i=>{const x=UT[i],km=x[2]/10,t=x[3];return`<button class="ut" data-ut="${i}"><b>${idoS(x[0])} – ${new Date(x[1]*1000).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</b><br><span class="s">${sz(km,1)} km · ${oraP(t)} óra · átlag ${t>30?Math.round(km/t*3600):"–"} km/h · legnagyobb ${x[4]||"–"} km/h · ↑${x[5]} m ↓${x[6]} m${x[9]?" · az eleje hiányzik":""}</span></button>`}).join("")}
+async function utakLe(){try{const v=await fetch("/utak.json?tz="+tz(),{cache:"no-store"});if(v.status==503){setTimeout(utakLe,1500);return}if(!v.ok)throw 0;UT=(await v.json()).u;utakOk=1;if(ud!=null&&!UT[ud])ud=null;elozo="";rajz()}catch(e){utakOk=1;rajz()}}
+async function reszLe(i){const x=UT[i];try{const v=await fetch("/ut.csv?tz="+tz()+"&e="+x[0]+"&u="+x[1],{cache:"no-store"});if(v.status==503){setTimeout(()=>reszLe(i),1500);return}if(!v.ok)throw 0;
+  if(ud!=i)return;udP=(await v.text()).trim().split("\n").filter(a=>a).map(a=>a.split(",").map(Number)).filter(a=>a.length==5&&!a.some(isNaN));elozo="";rajz()}catch(e){}}
+function minKm(){const k=S.mkm||1,i=kmI(k);return`<div class="r cs"><div><div class="f"><label for="mk">Legrövidebb út</label><b id="mkt">${k} km</b></div><div class="f"><button class="pm" data-km="-1" aria-label="Kevesebb"${i<1?" disabled":""}>−</button><input type="range" id="mk" min="0" max="${KMS.length-1}" step="1" value="${i}" aria-valuetext="${k} km"><button class="pm" data-km="1" aria-label="Több"${i>=KMS.length-1?" disabled":""}>+</button></div></div></div><p>Az ennél rövidebb utat nem küldi el, és itt sem mutatja. Így az arrébb állásból nem lesz e-mail. A 3 óránál rövidebb megállás nem vágja ketté az utat.</p>${k>150?"<p>A memóriába kb. 150-250 km fér. Hosszabb útnak csak a vége marad meg.</p>":""}`}
+async function kmMent(i){const k=KMS[Math.max(0,Math.min(KMS.length-1,i))];if(await p("mkm "+k,"Elmentve: "+k+" km")){utLe()}huz=null;elozo="";rajz()}
+let gfut=0,nfIdo=0;
+async function gpxLe(q){if(gfut)return;gfut=1;elozo="";rajz();let ok=0;
+  try{for(let i=0;i<20&&!ok;i++){const v=await fetch("/ut.gpx?tz="+tz()+(q?"&"+q:""),{cache:"no-store"});
+    if(v.status==503){await new Promise(r=>setTimeout(r,1500));continue}if(!v.ok)break;
+    const m=(v.headers.get("Content-Disposition")||"").match(/filename="([^"]+)"/),b=await v.blob(),a=document.createElement("a");
+    a.href=URL.createObjectURL(b);a.download=m?m[1]:"ut.gpx";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);ok=1}}
+  catch(e){}
+  gfut=0;if(!ok)uz("Nem sikerült letölteni. Próbáld újra.",1);elozo="";rajz()}
+async function utLe(){try{const v=await fetch("/ut.csv?tz="+tz(),{cache:"no-store"});if(v.status==503){setTimeout(utLe,1500);return}if(!v.ok)throw 0;const x=(v.headers.get("X-Ut")||"").split(",");utF=x.length==2?[+x[0],+x[1]]:null;pont=(await v.text()).trim().split("\n").filter(x=>x).map(x=>x.split(",").map(Number)).filter(x=>x.length==5&&!x.some(isNaN));utOk=1;elozo="";rajz()}catch(e){}}
+function sav(){let t="";if(S&&S.nf)nfIdo=Date.now();
+  if((S&&S.nf)||(nfIdo&&Date.now()-nfIdo<180000&&!(S&&S.nv>=0&&Date.now()-nfIdo>8000)))t+=`<div class="nf"><b>A tempomat (Nano) frissül</b>A kapcsolat 1-2 percre megszakad, utána magától visszajön. Ne áramtalanítsd!</div>`;
+  if(S&&!S.cam)t+=`<div><b>A kamerajelzés ki van kapcsolva</b><button data-p="cam 1" data-j="A kamerajelzés újra be van kapcsolva.">Visszakapcsolás</button></div>`;
+  const f=$("fs");if(f.dataset.t!=t){f.dataset.t=t;f.innerHTML=t}}
+function rajz(){const k=$("kap");k.textContent=S?"Kapcsolódva":"Nincs kapcsolat";k.className=S?"":"x";sav();
+  if(!S){if(!elozo){$("m").innerHTML="<p>Nem érem el a tempomatot. Csatlakozz a telefonnal a tempomat Wi-Fi hálózatára.</p>"}return}
+  if(cm)return;
+  if(huz&&($("mk")||$("tv")))return;
+  if(ful==6&&$("fw")){const f=[$("fw"),$("fa")];if(f.some(x=>x.contains(document.activeElement))||[...document.querySelectorAll("form input")].some(x=>x.type!="checkbox"&&x.value!=x.defaultValue))return}
+  const u=V[ful]();if(u!=elozo){const a=document.activeElement,j=a&&a.dataset?["p","s","i","b","f"].map(q=>a.dataset[q]!=null&&`[data-${q}="${a.dataset[q].replace(/"/g,"")}"]`).find(x=>x):0;elozo=u;$("m").innerHTML=`<section>${u}</section>`;if(j){const b=$("m").querySelector(j);if(b)b.focus({preventScroll:true})}}}
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.g){gpxLe();return}
+  if(d.km){kmMent(kmI(S.mkm||1)+ +d.km);return}
+  if(d.tv){tvMent(tvI(S.tav||70)+ +d.tv);return}
+  if(d.c!=null){const i=+d.c,c=(S.cim||[])[i],uj=!c||!c[0];cm={i,uj,a:uj?"":c[0],f:uj?24:c[2],m:uj?500:c[3]};cmRajz();return}
+  if(d.cm){cm.a=$("ca").value;cm.f^=({seb:1,ido:2,mt:4,el:16,ve:8})[d.cm];cmRajz();return}
+  if(d.cmm){cm.a=$("ca").value;cm.m=MS[Math.max(0,Math.min(MS.length-1,msI(cm.m)+ +d.cmm))];cmRajz();return}
+  if(d.cmx){cmMuvelet(d.cmx);return}
+  if(d.ut!=null){ud=+d.ut;udP=null;elozo="";rajz();scrollTo(0,0);reszLe(ud);return}
+  if(d.ub){ud=null;udP=null;elozo="";rajz();return}
+  if(d.ug){gpxLe("e="+UT[ud][0]+"&u="+UT[ud][1]);return}
+  if(d.f!=null){huz=null;ful=+d.f;elozo="";nav();rajz();scrollTo(0,0);if(ful==1)utLe();if(ful==2){ud=null;udP=null;utakLe()}}
+  else if(d.b!=null){ny=ny==d.b?null:d.b;rajz()}
+  else if(d.t){af=-1;clearInterval(aora);tesztIndul()}
+  else if(d.u)utIndul();
+  else if(d.i!=null){ny=ny==+d.i?null:+d.i;rajz()}
+  else if(d.s){const[i,j]=d.s.split(",").map(Number),r=G.flatMap(g=>g[1]).find(x=>x[0]==i);let x=L[i],st=i==1&&(j>0?x>=10:x>10)?5:r[4];x=Math.max(r[2],Math.min(r[3],x+j*st));p("nano S"+i+" "+x)}
+  else if(d.p){if(d.k&&!mutat[d.p]){mutat[d.p]=1;uz(d.k+" Ha igen, nyomd meg még egyszer.");setTimeout(()=>delete mutat[d.p],4500);return}delete mutat[d.p];p(d.p.replace(/^hang (\d)/,"nano H$1"),d.j)}});
+document.addEventListener("input",e=>{const id=e.target.id;
+  if(id=="cmm"){const v=MS[+e.target.value];cm.m=v;$("cmt").textContent=mT(v);e.target.setAttribute("aria-valuetext",mT(v));return}
+  if(id=="tv"){huz=1;const k=TAVS[+e.target.value];$("tvt").textContent=k+" m";e.target.setAttribute("aria-valuetext",k+" m");return}
+  if(id!="mk")return;huz=1;const k=KMS[+e.target.value];$("mkt").textContent=k+" km";e.target.setAttribute("aria-valuetext",k+" km")});
+document.addEventListener("change",e=>{if(e.target.id=="mk"){kmMent(+e.target.value);return}if(e.target.id=="tv"){tvMent(+e.target.value);return}const m=e.target.dataset.m;if(m)$(m).querySelectorAll("[name=p],[name=q]").forEach(x=>x.type=e.target.checked?"text":"password")});
+document.addEventListener("submit",async e=>{e.preventDefault();const f=e.target,n=f.n.value.trim(),j=f.p.value;
+  if(!n)return uz("Írd be a hálózat nevét.",1);if(j&&j.length<8)return uz("A jelszó legalább 8 karakter legyen.",1);
+  if(new TextEncoder().encode(n).length>32)return uz("Túl hosszú a név.",1);
+  if(f.id=="fa"){if(j!=f.q.value)return uz("A két jelszó nem egyezik.",1);if(/[^\x20-\x7e]/.test(j))return uz("A jelszóban ne legyen ékezetes betű.",1)}
+  document.activeElement.blur();
+  if(await p((f.id=="fa"?"ap ":"wifi+ ")+n+"\n"+j,f.id=="fa"?"Elmentve. Csatlakozz újra: "+n:"Elmentve: "+n)){f.reset();elozo="";rajz()}});
+nav();le();let ora=0;setInterval(()=>{if(document.hidden||kuld)return;le();if(++ora%30==0){if(ful==1)utLe();if(ful==2&&ud==null)utakLe()}},1000);
+</script></body></html>

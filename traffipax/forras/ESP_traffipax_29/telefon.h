@@ -1,0 +1,389 @@
+// =============================================================================
+// telefon.h - telefonos oldal az ESP SAJAT WiFi-halozatan (ESP_traffipax_25-tol)
+// Claude (chat), 2026-12-24. Terv: otletlista G15 (KIEGESZITES 2026-12-24_4).
+//
+// HALOZAT: rejtett, WPA2, egyszerre 1 telefon. Cim: http://192.168.4.1
+//   A nev es a jelszo az NVS-ben van ("tel"), NEM a (nyilvanos) programban. Elso inditaskor veletlen jelszo keszul;
+//   USB soros monitoron: "ap" kiirja, "ap <nev>|<jelszo>" atirja, "ap be" / "ap ki" kapcsolja.
+//   Be: indulaskor, es ha menet utan 10 mp-ig allunk. Ki: 5 perccel azutan, hogy nincs rajta telefon.
+// OLDAL: oldal_html.h (gzip; forras: oldal/oldal.html). Kulon FreeRTOS-szalon fut (esp_http_server), ezert egy lassu
+//   telefon NEM allitja meg a kamerajelzest. A loop() valtozoihoz ez a szal nem nyul: kesz szoveget (telJson) kap,
+//   a parancsait pedig a loop() hajtja vegre (telLepes).
+// VEDELEM: csak a sajat halozatrol valaszol (otthoni WiFi-rol / hotspotrol nem); a parancshoz sajat fejlec kell,
+//   igy mas weboldal a telefonrol nem tud parancsot kuldeni.
+//
+// NANO-PROTOKOLL (az R4-es tempomatprogramnak; amig a Nano nem kuld "T " sort, az ESP semmi ujat nem kuld neki):
+//   Nano -> ESP:  "T v87 r4210 g4 m1 tc0 w92 i31 c90 l1/120 e0 h0 a0 k6"   (kb. 5 / mp; a = hangolas menet kozben 0/1,
+//                 a tobbi mint a BT-Tempomat7 puskaban) | "T L 0=10 1=2 ..." | "T NAPLO 6/87 ..." | "T DTC P0123 ..."
+//                 "T TESZT ads1 mcp1 ts1 can1 vdd512 akku126 gaz0 fek0 kup0 qs0 gomb0"  (allo motornal, kb. 5 / mp)
+//                   ads/mcp/ts/can: 1 = jo, 0 = hiba, 2 = meg nincs vizsgalva; vdd V x 100; akku V x 10; gaz %;
+//                   gomb: 0 nincs, 1 CRUISE, 2 +, 3 -, 4 PAGE, 5 zarlat, 6 szakadas
+//   ESP -> Nano:  "B L" lista | "B S<sor> <ertek>" | "B H1" / "B H0" hangolas be / ki | "B V" vissza az indulasi
+//                 ertekekre | "B D" / "B C" DTC olvas / torol | "B N" naplo torles | "B R" gyari ertekek
+//                 "B T1" onteszt (CSAK allo, nem jaro motornal: ADS, MCP, TS5A oda-vissza, A3-on visszamerve) | "B TL" LED-proba
+//   A HATAROKAT ES A ZAROLAST A NANO IS KOTELES ELLENORIZNI, az ESP ellenorzese csak masodik vedelem.
+// 26: Nano-csomag atkuldese alatt a sajat halozat KI ("nf" jelzes elotte); "mf" = a flashbe mentes tart (a letoltes
+//     ilyenkor "foglalt"); kikapcsolt kamerajelzesnel figyelmezteto sav az oldal tetejen, indulaskor soros sor.
+// =============================================================================
+#pragma once
+#include <esp_http_server.h>
+#include <lwip/sockets.h>
+#include "oldal_html.h"
+#include "ikon_png.h"
+void wifiBe(unsigned long keziMs);                       // az .ino-ban
+
+const unsigned long TEL_KI_MS = 5UL * 60 * 1000;         // ennyivel az utolso telefon utan kikapcsol
+const unsigned long TEL_ALL_MS = 10000;                  // ennyi allas utan ujra bekapcsol (ha volt menet)
+bool telAuto = true, telRec = true, telCam = true, telRejt = true;
+String telNev, telJel;
+bool apFut = false; int ghVer = 0, gpsSat = 0;
+static unsigned long tApIg = 0, tApUjra = 0; static bool telVolt = false;
+static httpd_handle_t telSrv = nullptr;
+static SemaphoreHandle_t telZar = nullptr, telKesz = nullptr;
+static char telJson[4000] = "{}";                        // telZar vedi
+static char telCmd[240], telVal[100]; static volatile bool telCmdVan = false;
+// a Nano telemetriaja
+static String tT, tL, tN, tD, tX; static unsigned long tTe = 0;
+static bool telNano() { return tTe && millis() - tTe < 3000; }
+static bool telNf = false;                                // 26: a Nano-csomag atkuldese kovetkezik (az oldal kiirja)
+
+int telSzam(const String& s, const char* kulcs) {        // " v87" -> 87 ; nincs: -1
+  String k = String(" ") + kulcs; int i = -1;
+  while ((i = s.indexOf(k, i + 1)) >= 0) { char c = s[i + k.length()]; if (c >= '0' && c <= '9') return s.substring(i + k.length()).toInt(); }
+  return -1;
+}
+static bool telAll() {                                   // allunk? (a WiFi- es ESP-parancsokhoz)
+  if (nanoMozog() || (telNano() && telSzam(tT, "v") > 0)) return false;
+  return !(fix && millis() - utolsoFix < 3000) || sebKmh < 3.0f;
+}
+static String telTiszta(const String& s) { String k; for (size_t i = 0; i < s.length(); i++) { char c = s[i]; if (c >= ' ' && c < 127 && c != '"' && c != '\\') k += c; } return k; }
+// a Nano "T ..." sorai (nano_frissito.h: nanoBajtFeldolgoz)
+void telNanoSor(const String& s) {
+  String r = telTiszta(s.substring(1));                  // a szokoz az elejen marad
+  if (r.startsWith(" L ")) tL = r.substring(3);
+  else if (r.startsWith(" NAPLO")) { tN = r.substring(6); tN.trim(); }
+  else if (r.startsWith(" DTC")) { tD = r.substring(4); tD.trim(); }
+  else if (r.startsWith(" TESZT ")) tX = r.substring(6);  // a szokoz az elejen marad
+  else if (r.length() > 2 && r[1] == 'v' && isdigit(r[2])) { tT = r; tTe = millis(); }
+}
+
+static void telMent() {
+  pref.begin("tel", false); pref.putString("n", telNev); pref.putString("p", telJel); pref.putBool("h", telRejt);
+  pref.putBool("auto", telAuto); pref.putBool("rec", telRec); pref.putBool("cam", telCam); pref.putInt("mkm", menetMinKm); pref.putInt("tav", menetTavM); pref.end();
+}
+static String telEsc(const String& s) {                  // JSON-szoveg (UTF-8 marad)
+  String k; for (size_t i = 0; i < s.length(); i++) { uint8_t c = s[i]; if (c == '"' || c == '\\') { k += '\\'; k += (char)c; } else if (c >= 32) k += (char)c; }
+  return k;
+}
+
+// ---------------- sajat halozat ----------------
+void apBe() {
+  tApIg = millis() + TEL_KI_MS;
+  if (apFut) return;
+  WiFi.mode(wifiAktiv ? WIFI_AP_STA : WIFI_AP);
+  apFut = WiFi.softAP(telNev.c_str(), telJel.c_str(), 1, telRejt ? 1 : 0, 1);
+  WiFi.setTxPower(WIFI_POWER_8_5dBm);
+  Serial.printf("Telefon: a sajat halozat %s (%s)\n", apFut ? "BEKAPCSOLVA" : "NEM INDULT EL", telNev.c_str());
+}
+void apKi(const char* ok) {
+  if (!apFut) return;
+  apFut = false; WiFi.softAPdisconnect(true); WiFi.mode(wifiAktiv ? WIFI_STA : WIFI_OFF);
+  Serial.printf("Telefon: a sajat halozat KIKAPCSOLVA (%s)\n", ok);
+}
+int telDb() { return apFut ? WiFi.softAPgetStationNum() : 0; }
+
+// ---------------- parancsok (a loop()-bol) ----------------
+static const char* telVegrehajt(String c) {              // nullptr = OK, kulonben a hiba szovege
+  if (c.startsWith("auto ")) { telAuto = c[5] == '1'; telMent(); return nullptr; }
+  if (c.startsWith("rec "))  { telRec = c[4] == '1'; if (!telRec) menetMent("rogzites KI"); telMent(); return nullptr; }
+  if (c.startsWith("mkm ")) {                              // 27: legrovidebb ut (km)
+    int v = c.substring(4).toInt(); if (v < 1 || v > 400) return "1 és 400 km között lehet.";
+    menetMinKm = v; telMent(); return nullptr;
+  }
+  if (c.startsWith("tav ")) {                              // 29: pontok tavolsaga (m)
+    int v = c.substring(4).toInt(); if (v < 5 || v > 200) return "5 és 200 méter között lehet.";
+    menetTavM = v; telMent(); return nullptr;
+  }
+  if (c.startsWith("cam "))  { telCam = c[4] == '1'; if (!telCam) aktKamera = -1; telMent(); return nullptr; }
+  if (c.startsWith("nano ")) {
+    if (!telNano()) return "A tempomatprogram nem válaszol.";
+    String n = c.substring(5); bool jar = telSzam(tT, "v") != 0 || telSzam(tT, "r") != 0, hang = telSzam(tT, "a") > 0;
+    int sor, ert, v = 0;
+    if (sscanf(n.c_str(), "S%d %d%n", &sor, &ert, &v) == 2 && v == (int)n.length()) {
+      if (sor < 0 || sor > 17 || ert < 0 || ert > 500) return "Hibás érték.";
+      bool hangolo = (sor >= 6 && sor <= 8) || sor == 14 || sor == 15 || sor == 17;
+      if (jar && !(hang && hangolo)) return "Ez csak álló, leállított motornál állítható.";
+    } else if (n == "H0") {}
+    else if (n == "V") { if (jar && !hang) return "Menet közben ez most zárva van."; }
+    else if (n == "H1" || n == "D" || n == "C" || n == "N" || n == "T1" || n == "TL") { if (jar) return "Ez csak álló, leállított motornál megy."; }
+    else return "Ismeretlen parancs.";
+    NANO.println("B " + n); NANO.println("B L"); return nullptr;
+  }
+  if (!telAll()) return "Ez csak álló motornál megy.";
+  if (otaFut || figyFazis) return "Most frissítés fut, próbáld később.";
+  if (c.startsWith("cim- ")) {                             // 29: cimzett torlese
+    int i = c.substring(5).toInt(); if (i < 0 || i > 2 || c.length() > 7) return "Hibás sorszám.";
+    menetCimek[i] = { "", false, 24, 500 }; menetCimMent(); return nullptr;
+  }
+  if (c.startsWith("cimbe ")) {                            // 29: cimzett BE / KI
+    int i = -1, b = -1; if (sscanf(c.c_str(), "cimbe %d %d", &i, &b) != 2 || i < 0 || i > 2 || b < 0 || b > 1) return "Hibás kérés.";
+    if (!menetCimJo(menetCimek[i].cim)) return "Ehhez a helyhez még nincs cím.";
+    menetCimek[i].be = b; menetCimMent(); return nullptr;
+  }
+  if (c.startsWith("cim ")) {                              // 29: "cim <hely> <be> <jelzo> <meter>\n<cim>"
+    int nl = c.indexOf('\n'); if (nl < 8) return "Hibás kérés.";
+    int i = -1, b = -1, j = -1, m = -1; String a = c.substring(nl + 1); a.trim();
+    if (sscanf(c.substring(0, nl).c_str(), "cim %d %d %d %d", &i, &b, &j, &m) != 4) return "Hibás kérés.";
+    if (i < 0 || i > 2 || b < 0 || b > 1 || j < 0 || j > 31 || m < 50 || m > 5000) return "Hibás érték.";
+    if (!menetCimJo(a)) return "Ez nem érvényes e-mail-cím (legfeljebb 64 karakter; csak angol betű, szám és . _ % + - lehet benne).";
+    menetCimek[i] = { a, (bool)b, (uint8_t)j, m }; menetCimMent(); return nullptr;
+  }
+  if (c.startsWith("rejt ")) { telRejt = c[5] == '1'; telMent(); tApUjra = millis() + 1500; return nullptr; }
+  if (c.startsWith("ap ")) {
+    int s = c.indexOf('\n'); if (s < 4) return "Írd be a hálózat nevét.";
+    String n = c.substring(3, s), p = c.substring(s + 1);
+    if (n.length() > 32) return "Túl hosszú a név.";
+    if (p.length() && (p.length() < 8 || p.length() > 63)) return "A jelszó 8-63 karakter legyen.";
+    telNev = n; if (p.length()) telJel = p;
+    telMent(); tApUjra = millis() + 1500; return nullptr;
+  }
+  if (c.startsWith("wifi+ ")) {
+    int s = c.indexOf('\n'); if (s < 7) return "Írd be a hálózat nevét.";
+    String n = c.substring(6, s), p = c.substring(s + 1);
+    if (n.length() > 32 || p.length() > 63) return "Túl hosszú a név vagy a jelszó.";
+    int h = -1; for (int i = 2; i >= 0; i--) if (!wNev[i].length()) h = i;
+    for (int i = 0; i < 3; i++) if (wNev[i] == n) h = i;
+    if (h < 0) return "Már három hálózat van mentve, előbb törölj egyet.";
+    wifiMent(h, n, p); return nullptr;
+  }
+  if (c.startsWith("wifi- ")) { int i = c[6] - '0'; if (i < 0 || i > 2) return "Hibás sorszám."; wifiMent(i, "", ""); return nullptr; }
+  if (c == "friss") {
+    bool van = false; for (int i = 0; i < 3; i++) if (wNev[i].length()) van = true;
+    if (!van) return "Nincs mentett hálózat. Adj hozzá egyet a Wi-Fi fülön.";
+    if (wifiAktiv && WiFi.status() == WL_CONNECTED) { wifiVolt = false; espGhKesz = nanoFrissKesz = githubKesz = false; frissProba = nanoGhProba = 0; }
+    else { if (wifiAktiv) wifiKi("ujrakezdes"); wifiBe(0); }
+    ghVer = 0; return nullptr;
+  }
+  if (c == "gyari") {
+    if (telNano()) { if (telSzam(tT, "r") != 0) return "Ez csak leállított motornál megy."; NANO.println("B R"); NANO.println("B L"); }
+    telAuto = telRec = telCam = true; menetMinKm = 1; menetTavM = 70; telMent(); return nullptr;     // a halozatok, a jelszo es a cimzettek szandekosan MARADNAK
+  }
+  return "Ismeretlen parancs.";
+}
+
+// legkozelebbi kamera (legvonal, m) - egesz szamokkal keres, csak a gyoztesre szamol pontosan
+static int telLegkozelebbi() {
+  if (!fix) return -1;
+  int32_t la = (int32_t)(lat * 1e6), lo = (int32_t)(lon * 1e6); int32_t ck = (int32_t)(cosf((float)rad(lat)) * 1024);
+  int64_t b = INT64_MAX; int bi = -1;
+  for (int i = 0; i < KAMERA_DB; i++) {
+    int64_t y = KAMERAK[i].lat - la, x = ((int64_t)(KAMERAK[i].lon - lo) * ck) >> 10, d = x * x + y * y;
+    if (d < b) { b = d; bi = i; }
+  }
+  return bi < 0 ? -1 : (int)tavolsag(lat, lon, kLat(bi), kLon(bi));
+}
+static void telJsonKesz() {
+  static unsigned long tk = 0; static int lt = -1;
+  if (!tk || millis() - tk > 2000) { tk = millis(); lt = telLegkozelebbi(); }
+  bool f = fix && millis() - utolsoFix < 3000, st = wifiAktiv && WiFi.status() == WL_CONNECTED, nn = telNano();
+  String j; j.reserve(1700); char b[420];
+  snprintf(b, sizeof b, "{\"ver\":%d,\"up\":%lu,\"fix\":%d,\"sim\":%d,\"v\":%.1f,\"la\":%ld,\"lo\":%ld,\"sat\":%d,\"kt\":%d,\"kh\":%d,\"sz\":\"%c\",\"lt\":%d,"
+           "\"cam\":%d,\"rec\":%d,\"auto\":%d,\"rejt\":%d,\"gs\":%d,\"mem\":%d,\"sta\":%d,\"gh\":%d,\"nv\":%d,\"heap\":%lu,\"hz\":%d,\"nel\":%d,\"nf\":%d,",
+           FW_VERZIO, (unsigned long)(millis() / 1000), f, sim, f ? sebKmh : 0.0f, f ? lround(lat * 1e6) : 0L, f ? lround(lon * 1e6) : 0L, gpsSat,
+           f && aktKamera >= 0 && !csend ? (int)aktTav : -1, aktKamera >= 0 ? KAMERAK[aktKamera].maxspeed : 0, szin, f ? lt : -1,
+           telCam, telRec, telAuto, telRejt, menetGsId.length() > 0, menetTele(), !wifiAktiv ? 0 : st ? 2 : 1, ghVer, nanoProgVer,
+           (unsigned long)ESP.getFreeHeap(), rmcHz, nanoEl(), telNf);
+  j += b; j += "\"mkm\":" + String(menetMinKm) + ",\"tav\":" + String(menetTavM) + ",\"gt\":" + String(f && gpsIdo >= MENET_MIN_IDO ? (unsigned long)gpsIdo : 0UL) + ",\"cim\":[";
+  for (int i = 0; i < 3; i++) { const MenetCim& c = menetCimek[i]; j += String(i ? "," : "") + "[\"" + telEsc(c.cim) + "\"," + String((int)c.be) + "," + String((int)c.jelzo) + "," + String(c.meter) + "]"; }
+  j += "],";
+  j += "\"ap\":\"" + telEsc(telNev) + "\",\"ssid\":\"" + (st ? telEsc(WiFi.SSID()) : String("")) + "\",\"w\":[";
+  for (int i = 0; i < 3; i++) j += String(i ? "," : "") + "\"" + telEsc(wNev[i]) + "\"";
+  j += "],\"t\":\"" + (nn ? tT : String("")) + "\",\"l\":\"" + (nn ? tL : String("")) + "\",\"x\":\"" + (nn ? tX : String("")) + "\",\"n\":\"" + tN + "\",\"d\":\"" + tD + "\"}";
+  if (j.length() >= sizeof telJson - 16) return;            // 26: hely a "mf" mezonek (telAdat)
+  xSemaphoreTake(telZar, portMAX_DELAY); memcpy(telJson, j.c_str(), j.length() + 1); xSemaphoreGive(telZar);
+}
+
+// ---------------- weboldal (kulon szal) ----------------
+static bool telSajat(httpd_req_t* r) {                   // csak a sajat halozatrol erkezo keres
+  struct sockaddr_storage a; socklen_t n = sizeof a; uint32_t ip = 0;
+  if (getsockname(httpd_req_to_sockfd(r), (struct sockaddr*)&a, &n) != 0) return false;
+  if (a.ss_family == AF_INET) ip = ((struct sockaddr_in*)&a)->sin_addr.s_addr;
+#if LWIP_IPV6
+  else if (a.ss_family == AF_INET6) memcpy(&ip, (uint8_t*)&((struct sockaddr_in6*)&a)->sin6_addr + 12, 4);
+#endif
+  char h[40] = "";
+  if (ip == (uint32_t)IPAddress(192, 168, 4, 1) && httpd_req_get_hdr_value_str(r, "Host", h, sizeof h) == ESP_OK && !strcmp(h, "192.168.4.1")) return true;
+  httpd_resp_set_status(r, "403 Forbidden"); httpd_resp_sendstr(r, "Csak a tempomat sajat halozatarol: http://192.168.4.1"); return false;
+}
+static esp_err_t telFo(httpd_req_t* r) {
+  if (!telSajat(r)) return ESP_OK;
+  httpd_resp_set_type(r, "text/html; charset=utf-8"); httpd_resp_set_hdr(r, "Content-Encoding", "gzip"); httpd_resp_set_hdr(r, "Cache-Control", "no-cache");
+  return httpd_resp_send(r, (const char*)OLDAL_GZ, OLDAL_HOSSZ);
+}
+static esp_err_t telIkon(httpd_req_t* r) {                // 27: ikon a telefon fokepernyojere
+  if (!telSajat(r)) return ESP_OK;
+  httpd_resp_set_type(r, "image/png"); httpd_resp_set_hdr(r, "Cache-Control", "max-age=86400");
+  return httpd_resp_send(r, (const char*)IKON_PNG, IKON_HOSSZ);
+}
+static esp_err_t telAdat(httpd_req_t* r) {
+  if (!telSajat(r)) return ESP_OK;
+  static char b[sizeof telJson];                         // a szerver egy szalon fut
+  xSemaphoreTake(telZar, portMAX_DELAY); strcpy(b, telJson); xSemaphoreGive(telZar);
+  size_t n = strlen(b);                                  // 26: a mentes allapota elo (a loop() mentes kozben nem frissit)
+  if (n && b[n - 1] == '}') snprintf(b + n - 1, sizeof b - n + 1, ",\"mf\":%d}", menetMentFut ? 1 : 0);
+  httpd_resp_set_type(r, "application/json; charset=utf-8"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
+  return httpd_resp_sendstr(r, b);
+}
+static esp_err_t telParancs(httpd_req_t* r) {
+  if (!telSajat(r)) return ESP_OK;
+  char h[4] = ""; httpd_resp_set_type(r, "text/plain; charset=utf-8");
+  if (httpd_req_get_hdr_value_str(r, "X-Tempomat", h, sizeof h) != ESP_OK || r->content_len < 1 || r->content_len >= sizeof telCmd) { httpd_resp_set_status(r, "400 Bad Request"); return httpd_resp_sendstr(r, "ERR Hibás kérés."); }
+  if (telCmdVan) return httpd_resp_sendstr(r, "ERR A tempomat most foglalt, próbáld újra.");
+  static char b[sizeof telCmd]; int n = 0;
+  while (n < (int)r->content_len) { int k = httpd_req_recv(r, b + n, r->content_len - n); if (k <= 0) return ESP_FAIL; n += k; }
+  b[n] = 0;
+  xSemaphoreTake(telKesz, 0); memcpy(telCmd, b, n + 1); telCmdVan = true;
+  if (xSemaphoreTake(telKesz, pdMS_TO_TICKS(3000)) != pdTRUE) {      // a loop() epp letolt / kuld
+    if (telCmdVan) { telCmdVan = false; return httpd_resp_sendstr(r, "ERR A tempomat most foglalt, próbáld újra."); }
+    if (xSemaphoreTake(telKesz, pdMS_TO_TICKS(3000)) != pdTRUE) return httpd_resp_sendstr(r, "ERR Nem jött válasz, nézd meg, sikerült-e.");
+  }
+  return httpd_resp_sendstr(r, telVal);
+}
+// a mai ut: tz = perc (a telefon idozonaja); csv: ido,lat,lon,km/h
+struct TelKi { httpd_req_t* r; char b[1200]; int n; bool jo; };
+static void telIr(TelKi& k, const char* s) {
+  int h = strlen(s);
+  if (k.n + h > (int)sizeof k.b) { if (k.jo) k.jo = httpd_resp_send_chunk(k.r, k.b, k.n) == ESP_OK; k.n = 0; }
+  memcpy(k.b + k.n, s, h); k.n += h;
+}
+struct TelOlvasJel { TelOlvasJel() { menetOlvasKezd = millis(); menetOlvasFut = true; } ~TelOlvasJel() { menetOlvasFut = false; } };
+static esp_err_t telUt(httpd_req_t* r) {
+  if (!telSajat(r)) return ESP_OK;
+  if (menetMentFut) { httpd_resp_set_status(r, "503 Service Unavailable"); return httpd_resp_sendstr(r, "ERR foglalt"); }   // 26: az oldal ujraprobalja
+  TelOlvasJel jel;                                       // 26: amig ez tart, a nem surgos mentes var
+  bool gpx = strncmp(r->uri, "/ut.gpx", 7) == 0; char q[96] = "", e[12] = "0", s[200], t[24], qe[14] = "", qu[14] = "";
+  if (httpd_req_get_url_query_str(r, q, sizeof q) == ESP_OK) { httpd_query_key_value(q, "tz", e, sizeof e); httpd_query_key_value(q, "e", qe, sizeof qe); httpd_query_key_value(q, "u", qu, sizeof qu); }
+  long tz = constrain(atol(e), -840L, 840L) * 60;
+  uint32_t ee = (uint32_t)strtoul(qe, nullptr, 10), uu = (uint32_t)strtoul(qu, nullptr, 10); bool tart = ee && uu && uu >= ee;   // 29: egy konkret ut (korabbi utak)
+  MenetSzuro z;                                            // 27: csak a hatarnal hosszabb utak
+  if (!tart && !menetOlvas([&](const MenetPont& p) { if (p.ido) z.pont(p); return true; })) { httpd_resp_set_status(r, "503 Service Unavailable"); return httpd_resp_sendstr(r, "ERR"); }
+  bool nyitott = z.van; if (!tart) z.vege(); uint32_t veg = tart ? uu : z.veg, nap = (veg + tz) / 86400;
+  if (!tart) { static char ut[24]; snprintf(ut, sizeof ut, "%.1f,%d", nyitott ? z.km : 0.0f, z.utolsoJo || !nyitott); httpd_resp_set_hdr(r, "X-Ut", ut); }   // a legutobbi ut hossza, eleri-e a hatart
+  TelKi* k = (TelKi*)malloc(sizeof(TelKi)); if (!k) return httpd_resp_send_500(r);
+  k->r = r; k->n = 0; k->jo = true;
+  httpd_resp_set_hdr(r, "Cache-Control", "no-store");
+  if (gpx) {
+    menetIdoSzoveg((tart ? ee : veg) + tz, t, sizeof t); t[10] = 0; snprintf(q, sizeof q, "%s", t);
+    snprintf(e, sizeof e, "%s", q); static char cd[60]; snprintf(cd, sizeof cd, "attachment; filename=\"ut-%s.gpx\"", e);
+    httpd_resp_set_type(r, "application/gpx+xml"); httpd_resp_set_hdr(r, "Content-Disposition", cd);
+    telIr(*k, "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gpx version=\"1.1\" creator=\"Tempomat-ESP\" xmlns=\"http://www.topografix.com/GPX/1/1\">\n");
+  } else httpd_resp_set_type(r, "text/csv");
+  uint32_t u = 0; bool nyitva = false;
+  menetOlvas([&](const MenetPont& p) {
+    if (!veg || (tart ? (p.ido < ee || p.ido > uu) : ((p.ido + tz) / 86400 != nap || !z.benne(p.ido)))) return k->jo;
+    if (!gpx) { snprintf(s, sizeof s, "%lu,%ld,%ld,%u,%d\n", (unsigned long)p.ido, (long)p.la, (long)p.lo, (unsigned)p.seb, (int)p.mag); telIr(*k, s); return k->jo; }
+    menetIdoSzoveg(p.ido, t, sizeof t);
+    if (!u || p.ido < u || p.ido - u > MENET_SZUNET_S) { if (nyitva) telIr(*k, "</trkseg></trk>\n"); snprintf(s, sizeof s, "<trk><name>%s</name><trkseg>\n", t); telIr(*k, s); nyitva = true; }
+    snprintf(s, sizeof s, "<trkpt lat=\"%.6f\" lon=\"%.6f\"><ele>%d</ele><time>%s</time><desc>%u km/h</desc></trkpt>\n", p.la / 1e6, p.lo / 1e6, p.mag, t, (unsigned)p.seb);
+    telIr(*k, s); u = p.ido; return k->jo;
+  });
+  if (gpx) { if (nyitva) telIr(*k, "</trkseg></trk>\n"); telIr(*k, "</gpx>\n"); }
+  if (k->jo && k->n) k->jo = httpd_resp_send_chunk(r, k->b, k->n) == ESP_OK;
+  bool jo = k->jo; free(k);
+  return jo && httpd_resp_send_chunk(r, nullptr, 0) == ESP_OK ? ESP_OK : ESP_FAIL;
+}
+// 29: a korabbi utak listaja (legregebbi elol): [kezdet, vege, km x10, menetido mp, legnagyobb km/h, emelkedes, ereszkedes, min mag, max mag, eleje hianyzik]
+static esp_err_t telUtak(httpd_req_t* r) {
+  if (!telSajat(r)) return ESP_OK;
+  if (menetMentFut) { httpd_resp_set_status(r, "503 Service Unavailable"); return httpd_resp_sendstr(r, "ERR foglalt"); }
+  TelOlvasJel jel;
+  MenetUtak* z = new MenetUtak();
+  if (!z) return httpd_resp_send_500(r);
+  if (!menetOlvas([&](const MenetPont& p) { if (p.ido) z->pont(p); return true; })) { delete z; httpd_resp_set_status(r, "503 Service Unavailable"); return httpd_resp_sendstr(r, "ERR"); }
+  z->vege();
+  TelKi* k = (TelKi*)malloc(sizeof(TelKi)); if (!k) { delete z; return httpd_resp_send_500(r); }
+  k->r = r; k->n = 0; k->jo = true; char s[160];
+  httpd_resp_set_type(r, "application/json; charset=utf-8"); httpd_resp_set_hdr(r, "Cache-Control", "no-store");
+  telIr(*k, "{\"u\":[");
+  int db = z->ut.size(), mettol = db > 80 ? db - 80 : 0;          // legfeljebb a legutobbi 80 ut
+  for (int i = mettol; i < db; i++) {
+    const MenetUtAdat& a = z->ut[i];
+    snprintf(s, sizeof s, "%s[%lu,%lu,%d,%lu,%u,%d,%d,%d,%d,%d]", i > mettol ? "," : "", (unsigned long)a.e, (unsigned long)a.u, (int)lroundf(a.km * 10), (unsigned long)a.mt,
+             (unsigned)a.max, (int)lroundf(a.fel), (int)lroundf(a.le), (int)lroundf(a.mn), (int)lroundf(a.mx), a.resz ? 1 : 0);
+    telIr(*k, s);
+  }
+  telIr(*k, "]}"); delete z;
+  if (k->jo && k->n) k->jo = httpd_resp_send_chunk(r, k->b, k->n) == ESP_OK;
+  bool jo = k->jo; free(k);
+  return jo && httpd_resp_send_chunk(r, nullptr, 0) == ESP_OK ? ESP_OK : ESP_FAIL;
+}
+static void telSzerver() {
+  if (telSrv) return;
+  httpd_config_t c = HTTPD_DEFAULT_CONFIG();
+  c.stack_size = 8192; c.max_open_sockets = 4; c.lru_purge_enable = true; c.task_priority = 1; c.max_uri_handlers = 16;   // 29: a /utak.json a 8. cim      // a loop()-pal azonos rang: felvaltva futnak
+  if (httpd_start(&telSrv, &c) != ESP_OK) { telSrv = nullptr; Serial.println("Telefon: a weboldal NEM indult el."); return; }
+  const httpd_uri_t u[] = { { "/", HTTP_GET, telFo, nullptr }, { "/a.json", HTTP_GET, telAdat, nullptr }, { "/p", HTTP_POST, telParancs, nullptr },
+                            { "/ut.csv", HTTP_GET, telUt, nullptr }, { "/ut.gpx", HTTP_GET, telUt, nullptr }, { "/utak.json", HTTP_GET, telUtak, nullptr },
+                            { "/ikon.png", HTTP_GET, telIkon, nullptr }, { "/apple-touch-icon.png", HTTP_GET, telIkon, nullptr } };   // 27 (a szerver alapbol legfeljebb 8 cimet enged: a 29-ben max_uri_handlers = 16)
+  for (auto& x : u) httpd_register_uri_handler(telSrv, &x);
+}
+
+// a setup() VEGEN, a wifiIndit() utan
+void telIndul() {
+  telZar = xSemaphoreCreateMutex(); telKesz = xSemaphoreCreateBinary();
+  pref.begin("tel", true);
+  telNev = pref.getString("n", ""); telJel = pref.getString("p", ""); telRejt = pref.getBool("h", true);
+  telAuto = pref.getBool("auto", true); telRec = pref.getBool("rec", true); telCam = pref.getBool("cam", true);
+  menetMinKm = constrain(pref.getInt("mkm", 1), 1, 400);   // 27
+  menetTavM = constrain(pref.getInt("tav", 70), 5, 200);   // 29
+  pref.end();
+  if (!telNev.length() || telJel.length() < 8) {
+    WiFi.mode(wifiAktiv ? WIFI_AP_STA : WIFI_AP);        // bekapcsolt radioval az esp_random() valodi veletlen
+    const char* abc = "abcdefghjkmnpqrstuvwxyz23456789"; telJel = "";
+    for (int i = 0; i < 10; i++) telJel += abc[esp_random() % 31];
+    if (!telNev.length()) telNev = "Tempomat";
+    telMent();
+  }
+  apBe(); telSzerver();
+  if (!telCam) Serial.println("FIGYELEM: a KAMERAJELZES KI VAN KAPCSOLVA (a telefonos oldal tetejen visszakapcsolhato).");   // 26
+}
+void telKiir() {
+  Serial.printf("Telefon: halozat \"%s\", jelszo \"%s\", %s, %s, %d telefon | http://192.168.4.1\n", telNev.c_str(), telJel.c_str(),
+                telRejt ? "rejtett" : "lathato", apFut ? "BE" : "KI", telDb());
+}
+void telSoros(const String& p) {                         // "ap ..." az USB soros monitorrol
+  if (p == "ap") { telKiir(); return; }
+  if (p == "ap be") { apBe(); return; }
+  if (p == "ap ki") { apKi("kezi parancs"); return; }
+  int s = p.indexOf('|'), h = p.length() - s - 1;
+  if (s < 4 || s - 3 > 32 || h < 8 || h > 63) { Serial.println("Hasznalat: ap | ap be | ap ki | ap <nev>|<jelszo, legalabb 8 karakter>"); return; }
+  telNev = p.substring(3, s); telJel = p.substring(s + 1); telMent(); tApUjra = millis(); telKiir();
+}
+// 26: a Nano-csomag atkuldese elott: az oldal kiirja, hogy a kapcsolat 1-2 percre megszakad (ha telefon van rajta)
+void telNanoFrissJelez(bool varhat) {
+  if (!apFut || !telDb()) return;
+  telNf = true; telJsonKesz();
+  if (varhat) { unsigned long t0 = millis(); while (millis() - t0 < 2500) delay(10); }   // az oldal masodpercenkent kerdez
+  telNf = false;
+}
+void telLepes() {                                        // a loop()-bol
+  if (telCmdVan) {
+    String c = telCmd; const char* e = telVegrehajt(c);
+    snprintf(telVal, sizeof telVal, e ? "ERR %s" : "OK", e); telJsonKesz();
+    telCmdVan = false; xSemaphoreGive(telKesz);
+  }
+  if (otaFut) return;
+  if (tApUjra && (long)(millis() - tApUjra) >= 0) { tApUjra = 0; apKi("uj beallitas"); apBe(); }
+  static unsigned long t = 0; if (millis() - t < 250) return; t = millis();
+  bool f = fix && millis() - utolsoFix < 3000;
+  static bool ment = false; static unsigned long tAll = 0;
+  if (f && sebKmh > 15) { ment = true; tAll = 0; }
+  else if (ment && f && sebKmh < 3) { if (!tAll) tAll = millis(); else if (millis() - tAll > TEL_ALL_MS) { ment = false; tAll = 0; apBe(); } }
+  if (!apFut) return;
+  bool van = telDb() > 0;
+  if (van != telVolt) { telVolt = van; Serial.printf("Telefon: %s\n", van ? "csatlakozott" : "lecsatlakozott"); }
+  if (van) {
+    tApIg = millis() + TEL_KI_MS; telJsonKesz();
+    static unsigned long tb = 0; if (telNano() && millis() - tb > (tL.length() ? 10000UL : 1000UL)) { tb = millis(); NANO.println("B L"); }
+  } else if ((long)(millis() - tApIg) >= 0) apKi("5 perce nincs rajta telefon");
+}
