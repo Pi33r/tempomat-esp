@@ -1,0 +1,17 @@
+{
+ "name": "Tempomat",
+ "short_name": "Tempomat",
+ "lang": "hu",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#101413",
+ "theme_color": "#101413",
+ "icons": [
+  {
+   "src": "ikon.png",
+   "sizes": "180x180",
+   "type": "image/png"
+  }
+ ]
+}
