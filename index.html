@@ -28,7 +28,7 @@ h1{font-size:21px;margin:0}
 nav{display:flex;margin-top:4px;overflow-x:auto}
 nav button{flex:1 0 auto;min-height:48px;padding:0 6px;border:0;border-bottom:4px solid transparent;background:none;color:#BAC4BF;font-size:15px;font-weight:500}
 nav button[aria-selected=true]{color:#fff;font-weight:700;border-color:var(--y)}
-main>section{padding-bottom:120px}
+main>section{padding-bottom:120px}main{touch-action:pan-y pinch-zoom;min-height:70vh}body{overflow-x:clip}
 h2{font-size:20px;margin:0;padding:22px 20px 8px}
 p{margin:0;padding:10px 20px 0;color:var(--m);font-size:16px}
 .d{background:var(--i);color:#fff;padding:10px 20px 22px}
@@ -473,6 +473,24 @@ function autoMent(){if(!S||!S.ment||!S.le||S.mf||S.mu||S.nf||!S.uv||mfut||gfut||
   if(!tar("volt")||S.uv<=+tar("atadva"))return;
   try{if(sessionStorage.getItem("tm-proba")==S.uv)return;sessionStorage.setItem("tm-proba",S.uv)}catch(e){return}
   mentes(S.uv)}
+// ===== 30.1: lapozas a fulek kozott oldalra huzassal =====
+{const M=$("m"),TIL="input,textarea,select,.tk,.tkm";let q=null,tilt=0;
+const all=(x,t)=>{M.style.transition=t?"transform .16s ease-out,opacity .16s":"none";M.style.transform=x?`translateX(${x}px)`:"";M.style.opacity=x&&t?".3":""};
+const cel2=j=>{const i=SOR.indexOf(ful);return ful==2&&ud!=null&&j<0?"vissza":SOR[i+j]}; // egy korabbi ut reszleteibol jobbra huzva a listahoz ter vissza
+document.addEventListener("touchstart",e=>{q=null;const t=e.touches[0],x=t.clientX;
+  if(e.touches.length>1||!M.contains(e.target)||e.target.closest(TIL)||cm||urlap()||x<24||x>innerWidth-24)return; // a szele a Safari vissza-mozdulatae
+  q={x,y:t.clientY,t:Date.now(),h:0,dx:0}},{passive:true});
+document.addEventListener("touchmove",e=>{if(!q)return;const t=e.touches[0],dx=t.clientX-q.x,dy=t.clientY-q.y;
+  if(e.touches.length>1||(!q.h&&Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)*.7)){if(q.h)all(0,1);q=null;return}
+  if(!q.h&&Math.abs(dx)<12)return;q.h=1;q.dx=dx;all(cel2(dx<0?1:-1)==null?dx/5:dx,0)},{passive:true});
+document.addEventListener("touchcancel",()=>{if(q&&q.h)all(0,1);q=null},{passive:true});
+document.addEventListener("touchend",()=>{const a=q;q=null;if(!a||!a.h)return;tilt=Date.now();
+  const j=a.dx<0?1:-1,c=cel2(j),eleg=Math.abs(a.dx)>innerWidth*.28||(Math.abs(a.dx)>45&&Date.now()-a.t<350);
+  if(c==null||!eleg||cm||urlap())return all(0,1);
+  const lep=()=>{if(c=="vissza"){ud=null;udP=null;elozo="";rajz(1);scrollTo(0,0)}else $("nav").querySelector(`[data-f="${c}"]`).click()};
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches){all(0,0);lep();return}
+  all(-j*innerWidth*.6,1);setTimeout(()=>{tilt=0;lep();tilt=Date.now();all(j*innerWidth*.4,0);M.offsetWidth;all(0,1)},140)},{passive:true});
+document.addEventListener("click",e=>{if(e.isTrusted&&Date.now()-tilt<350){e.stopPropagation();e.preventDefault()}},true)} // a huzas vege ne szamitson gombnyomasnak
 // fulek.js - amiben a tárolt oldal eltér a tempomatétól.
 const IKONSAV = `<div class="sav hb"><b>Régi ikonról nyitottad meg</b>Ez az ikon külön tárhelyet használ, ide nem jön át az adat. Töröld az ikont, és tedd ki újra Safariból, a „Megnyitás webappként” kapcsolót kikapcsolva.</div>`;
 const UTMUT = "<p>Csatlakozz a telefonnal a tempomat Wi-Fijére, aztán nyomd meg fent a „Mentés a telefonra” gombot. Elhozza az adatokat, és magától visszatér ide.</p>";
