@@ -7,8 +7,6 @@
 <link rel="manifest" href="app.webmanifest">
 <link rel="icon" type="image/png" href="ikon.png">
 <link rel="apple-touch-icon" href="ikon.png">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Tempomat">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#101413">
@@ -30,7 +28,7 @@ h1{font-size:21px;margin:0}
 nav{display:flex;margin-top:4px;overflow-x:auto}
 nav button{flex:1 0 auto;min-height:48px;padding:0 6px;border:0;border-bottom:4px solid transparent;background:none;color:#BAC4BF;font-size:15px;font-weight:500}
 nav button[aria-selected=true]{color:#fff;font-weight:700;border-color:var(--y)}
-main>section{padding-bottom:32px}
+main>section{padding-bottom:120px}
 h2{font-size:20px;margin:0;padding:22px 20px 8px}
 p{margin:0;padding:10px 20px 0;color:var(--m);font-size:16px}
 .d{background:var(--i);color:#fff;padding:10px 20px 22px}
@@ -66,7 +64,7 @@ input[type=text],input[type=password]{display:block;width:100%;height:48px;borde
 label.c{display:flex;align-items:center;gap:10px;min-height:44px}label.c input{width:22px;height:22px}
 .tb{width:84px;height:84px;border:9px solid #C4261D;border-radius:50%;background:#fff;color:var(--i);display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
 svg{display:block;width:100%;background:#DDE3E0}
-#uz{position:fixed;left:12px;right:12px;bottom:16px;max-width:496px;margin:auto;background:var(--i);color:#fff;padding:14px 18px;z-index:3}
+#uz{pointer-events:none;position:fixed;left:12px;right:12px;bottom:16px;max-width:496px;margin:auto;background:var(--i);color:#fff;padding:14px 18px;z-index:3}
 #uz.h{background:var(--r)}
 [hidden]{display:none!important}
 .jo{color:var(--g)}.ro{color:var(--r)}
@@ -88,7 +86,7 @@ svg{display:block;width:100%;background:#DDE3E0}
 "use strict";
 // mentett.js - az egység nélkül megnyíló oldal adatai (1. próba: MINDEN ADAT KITALÁLT).
 // Az ESP válaszait helyettesíti: a fetch() innen kapja a "/a.json", "/ut.csv", "/utak.json" és "/ut.gpx" tartalmát.
-const MENTVE = Math.floor(new Date(2026, 11, 25, 16, 40).getTime() / 1000);
+let MENTVE = Math.floor(new Date(2026, 11, 25, 16, 40).getTime() / 1000);
 const PELDA = (() => {
   // [indulás, pontok közti idő (mp), legnagyobb tempó, útvonal töréspontjai: szélesség, hosszúság, magasság]
   const UTAK = [
@@ -126,14 +124,44 @@ const PELDA = (() => {
       d: "P0030", n: "1/88 9/104 2/62", v: 0, fix: 0, sat: 0, hz: 0, cam: 1, auto: 1, rec: 1, mkm: 5, tav: 70, mem: 43, gs: 1, w: ["Példa hotspot", ""], ap: "Tempomat", rejt: 1, sta: 0, ssid: "", ver: 29, nv: 7, gh: 0, up: 0, heap: 0, cim: [["pelda@example.com", 1, 24, 500]] }
   };
 })();
+// ---- 2. próba: a tempomat oldala a cím # utáni részében adja át az adatokat; itt ellenőrizzük és a telefonon tároljuk. ----
+let ADAT = PELDA, VALODI = 0, UTAKL = null;
+const MKULCS = "tempomat-mentes-1", SZAMOK = ["ver", "nv", "gh", "mem", "mkm", "tav", "cam", "auto", "rec", "gs", "rejt"];
+function ellenoriz(o) {                                  // csak számot és ártalmatlan szöveget enged be
+  if (!o || o.f !== 1 || !o.a || !Array.isArray(o.u) || !Array.isArray(o.p) || o.u.length != o.p.length || o.u.length > 80) throw 0;
+  const sz = x => { const n = Number(x); if (!Number.isFinite(n)) throw 0; return n; }, a = {};
+  SZAMOK.forEach(k => a[k] = sz(o.a[k] || 0)); "tlnd".split("").forEach(k => a[k] = String(o.a[k] || "").replace(/[^\w .=\/–-]/g, "").slice(0, 1500));
+  const u = o.u.map(x => { if (!Array.isArray(x) || x.length != 10) throw 0; return x.map(sz); });
+  return { f: 1, i: sz(o.i), a, u, p: o.p.map(x => { if (!Array.isArray(x) || x.length % 5) throw 0; return x.map(sz); }) };
+}
+async function kicsomagol(fajta, s) {
+  const b = Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+  return ellenoriz(JSON.parse(fajta == "m" ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(b)));
+}
+function betolt(o) {
+  const utak = o.p.map(x => { const ki = [], e = [0, 0, 0, 0, 0]; for (let i = 0; i < x.length; i += 5) { for (let k = 0; k < 5; k++) e[k] += x[i + k]; ki.push(e.slice()); } return ki; });
+  ADAT = { utak, a: Object.assign({ v: 0, fix: 0, sat: 0, hz: 0, sta: 0, ssid: "", ap: "", w: ["", "", ""], cim: [], up: 0, heap: 0, x: "" }, o.a) };
+  UTAKL = o.u; MENTVE = o.i; VALODI = 1;
+}
+async function atvetel() {
+  const m = location.hash.match(/^#([mj])=([\w-]+)$/); let uzenet = null;
+  if (m) {
+    history.replaceState(null, "", location.pathname);   // az adat ne maradjon a címsorban
+    try { const o = await kicsomagol(m[1], m[2]); betolt(o); uzenet = ["Átvéve: " + o.u.length + " út"];
+      try { localStorage.setItem(MKULCS, JSON.stringify(o)); } catch (e) { uzenet = ["Az adat megjött, de a telefon nem engedi eltárolni.", 1]; } }
+    catch (e) { uzenet = ["Az átadott adat hibás, nem vettem át.", 1]; }
+  }
+  if (!VALODI) try { const t = localStorage.getItem(MKULCS); if (t) betolt(ellenoriz(JSON.parse(t))); } catch (e) {}
+  return uzenet;
+}
 const valasz = (t, fej = {}) => new Response(t, { status: 200, headers: fej });
 window.fetch = async (cim, o) => {
   const u = new URL(cim, "http://x"), q = u.searchParams;
   if (o && o.method == "POST") return new Response("ERR Nincs csatlakoztatva, most csak nézheted.", { status: 409 });
-  if (u.pathname == "/a.json") return valasz(JSON.stringify(PELDA.a));
-  const ut = q.get("e") ? PELDA.utak.find(p => p[0][0] == +q.get("e")) || [] : PELDA.utak[PELDA.utak.length - 1];
+  if (u.pathname == "/a.json") return valasz(JSON.stringify(ADAT.a));
+  const ut = q.get("e") ? ADAT.utak[UTAKL ? UTAKL.findIndex(x => x[0] == +q.get("e")) : ADAT.utak.findIndex(p => p[0][0] == +q.get("e"))] || [] : ADAT.utak[ADAT.utak.length - 1] || [];
   if (u.pathname == "/ut.csv") return valasz(ut.map(p => p.join(",")).join("\n"));
-  if (u.pathname == "/utak.json") return valasz(JSON.stringify({ u: PELDA.utak.map(P => { const j = pontok(P); return [P[0][0], P[P.length - 1][0], Math.round(j.km * 10), j.t, j.max, Math.round(j.fel), Math.round(j.le), Math.round(j.mn), Math.round(j.mx), 0]; }) }));
+  if (u.pathname == "/utak.json") return valasz(JSON.stringify({ u: UTAKL || PELDA.utak.map(P => { const j = pontok(P); return [P[0][0], P[P.length - 1][0], Math.round(j.km * 10), j.t, j.max, Math.round(j.fel), Math.round(j.le), Math.round(j.mn), Math.round(j.mx), 0]; }) }));
   if (u.pathname == "/ut.gpx") return valasz('<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Tempomat" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Pelda ut</name><trkseg>' + ut.map(p => `<trkpt lat="${p[1] / 1e6}" lon="${p[2] / 1e6}"><ele>${p[4]}</ele><time>${new Date(p[0] * 1000).toISOString()}</time></trkpt>`).join("") + "</trkseg></trk></gpx>", { "Content-Disposition": 'attachment; filename="pelda-ut.gpx"' });
   return new Response("", { status: 404 });
 };
@@ -192,7 +220,7 @@ if(!T)return`<div class="sav ki"><b>A hibák még nem érhetők el</b>A tempomat
 return`<div class="sav ki"><b>Utoljára mentett hibák</b>Kiolvasni és törölni csak csatlakozva lehet.</div><h2>A motor hibakódjai</h2>`+(d.length?d.map(x=>magy("d"+x,`<b>${h(x)}</b>`,"",dtc(x))).join(""):ket("Nincs kiolvasott kód",""))+(a?`<button class="bt" data-p="nano D">Hibakódok kiolvasása</button>`+(d.length?`<button class="bt" data-p="nano C" data-k="Biztosan törlöd a motor hibakódjait?">Motorhibák törlése</button>`:""):"")+"<h2>A tempomat naplója</h2>"+(n.length?n.map((x,j)=>{const[k,v]=x.split("/");return magy("k"+j,h(KOD[k-1]||k),v=="255"?"indításkor":h(v)+" km/h",KM[k]||"Ismeretlen kód.")}).join(""):ket("Nincs bejegyzés",""))+(a&&n.length?`<button class="bt" data-p="nano N" data-k="Biztosan törlöd a naplót?">Napló törlése</button>`:"")+(a?"":"<p>Törölni csak álló, leállított motornál lehet.</p>")},
 ()=>teszt(),
 ()=>`<h2>Hálózatok a frissítéshez</h2>`+(S.w.some(x=>x)?S.w.map((x,i)=>x?`<div class="r"><span><b>${h(x)}</b>${S.sta==2&&S.ssid==x?'<br><span class="s">Most erre csatlakozik</span>':""}</span><button class="kp" style="border-radius:0" data-p="wifi- ${i}" data-k="Biztosan törlöd ezt a hálózatot: ${h(x)}?">Törlés</button></div>`:"").join(""):ket("Nincs mentett hálózat",""))+`<h2>Új hálózat hozzáadása</h2><form id="fw"><label>Hálózat vagy hotspot neve<input type="text" name="n" maxlength="32" autocapitalize="off" autocorrect="off" autocomplete="off"></label><label>Jelszó<input type="password" name="p" maxlength="63" autocomplete="off"></label><label class="c"><input type="checkbox" data-m="fw">Jelszó mutatása</label><button class="bt f1">Hálózat mentése</button></form><p>Ezen keresztül tölti le a frissítést. iPhone-hotspotnál kapcsold be a „Kompatibilitás maximalizálása” kapcsolót.</p><h2>A tempomat saját hálózata</h2>`+ket("Mostani neve",h(S.ap))+kapcs("Rejtett hálózat","rejt",S.rejt)+ket("Egyszerre csatlakozhat","1 telefon")+ket("Kikapcsol, ha nem használod","5 perc után")+`<h2>Név és jelszó módosítása</h2><form id="fa"><label>Hálózat neve<input type="text" name="n" maxlength="32" value="${h(S.ap)}" autocapitalize="off" autocorrect="off" autocomplete="off"></label><label>Új jelszó (legalább 8 karakter)<input type="password" name="p" maxlength="63" autocomplete="new-password"></label><label>Új jelszó még egyszer<input type="password" name="q" maxlength="63" autocomplete="new-password"></label><label class="c"><input type="checkbox" data-m="fa">Jelszó mutatása</label><button class="bt f1">Név és jelszó mentése</button></form><p>Ha csak a nevet írod át, a jelszót hagyd üresen. Mentés után a telefonnal újra kell csatlakozni.</p>`,
-()=>`<h2>Helyjeladó lopás ellen</h2>`+ket("Bluetooth-helyjeladó","Még nincs kész")+"<h2>Programok</h2>"+ket("Wi-Fi és GPS (ESP)",S.ver)+ket("Tempomat (Nano R4)",S.nv>=0?S.nv:"nem jelentkezik")+`<button class="bt" data-p="friss" data-j="Keresem a frissítést.">Frissítés keresése</button><p>${S.sta==0?"Frissíteni csak csatlakozva lehet.":S.sta==1?"Ismert Wi-Fit keresek. A kapcsolat a telefonnal közben megszakadhat.":"Csatlakozva: "+h(S.ssid)+". "+(S.gh>S.ver?"Van újabb: "+S.gh+".":S.gh>0?"A legfrissebb van fent.":"Ellenőrzés…")}</p><h2>Visszaállítás</h2><p style="padding-top:0">Minden beállítás és kapcsoló az alapértékre áll. A hálózatok, a jelszó és a címzettek megmaradnak.</p><button class="bt v" data-p="gyari" data-k="Biztosan visszaállítasz mindent az alapértékre?">Gyári visszaállítás</button>`+ket("Összes üzemidő",oraPM(PELDA.ossz.halad+PELDA.ossz.all))];
+()=>`<h2>Helyjeladó lopás ellen</h2>`+ket("Bluetooth-helyjeladó","Még nincs kész")+"<h2>Programok</h2>"+ket("Wi-Fi és GPS (ESP)",S.ver>=1000?Math.floor(S.ver/100)+(S.ver%100?"."+S.ver%100:""):S.ver)+ket("Tempomat (Nano R4)",S.nv>=0?S.nv:"nem jelentkezik")+`<button class="bt" data-p="friss" data-j="Keresem a frissítést.">Frissítés keresése</button><p>${S.sta==0?"Frissíteni csak csatlakozva lehet.":S.sta==1?"Ismert Wi-Fit keresek. A kapcsolat a telefonnal közben megszakadhat.":"Csatlakozva: "+h(S.ssid)+". "+(S.gh>S.ver?"Van újabb: "+S.gh+".":S.gh>0?"A legfrissebb van fent.":"Ellenőrzés…")}</p><h2>Visszaállítás</h2><p style="padding-top:0">Minden beállítás és kapcsoló az alapértékre áll. A hálózatok, a jelszó és a címzettek megmaradnak.</p><button class="bt v" data-p="gyari" data-k="Biztosan visszaállítasz mindent az alapértékre?">Gyári visszaállítás</button>`+(VALODI?"":ket("Összes üzemidő",oraPM(PELDA.ossz.halad+PELDA.ossz.all)))];
 const gpsIdo=()=>"",gps=()=>"";
 function cam(kicsi){if(!S.cam)return kicsi?ket("Traffipax-figyelmeztetés","kikapcsolva"):`<div class="sav ki"><b>A traffipax-figyelmeztetés ki van kapcsolva</b></div>`;
 if(S.kt>=0){const[a,b]=tavS(S.kt),pi=S.sz=="R";if(kicsi)return`<div class="sav ${pi?"hb":""} f"><b>Traffipax ${a} ${b} múlva</b><b>${S.kh?S.kh+" km/h":""}</b></div>`;
@@ -265,7 +293,7 @@ async function tvMent(i){const k=TAVS[Math.max(0,Math.min(TAVS.length-1,i))];awa
 const MS=[...Array(10).keys()].map(i=>50+i*50).concat([600,700,800,900,1000],[...Array(16).keys()].map(i=>1250+i*250));
 const msI=k=>MS.reduce((b,x,i)=>Math.abs(x-k)<Math.abs(MS[b]-k)?i:b,0);
 const mT=m=>m<1000?m+" m":sz(m/1000,m%1000?2:0)+" km";
-function cimek(){let s="<h2>Kinek küldje még?</h2>";const C=S.cim||[];
+function cimek(){if(VALODI)return"<h2>Kinek küldje még?</h2><p>Az e-mail-címeket nem hozom át a telefonra, csak csatlakozva látszanak.</p>";let s="<h2>Kinek küldje még?</h2>";const C=S.cim||[];
 for(let i=0;i<3;i++){const c=C[i]||["",0,24,500];
 s+=c[0]?`<div class="r"><span><b>${h(c[0])}</b></span><button class="kp" data-p="cimbe ${i} ${c[1]?0:1}" aria-pressed="${!!c[1]}" aria-label="${h(c[0])} küldése">${c[1]?"BE":"KI"}</button><button class="pm" data-c="${i}" aria-label="${h(c[0])} beállításai">…</button></div>`
 :`<div class="r"><span class="s">Üres hely</span><button class="kp" style="width:auto;padding:0 14px" data-c="${i}">Hozzáadás</button></div>`}
@@ -309,7 +337,7 @@ a.href=URL.createObjectURL(b);a.download=m?m[1]:"ut.gpx";document.body.appendChi
 catch(e){}
 gfut=0;if(!ok)uz("Nem sikerült letölteni. Próbáld újra.",1);elozo="";rajz()}
 async function utLe(){try{const v=await fetch("/ut.csv?tz="+tz(),{cache:"no-store"});if(v.status==503){setTimeout(utLe,1500);return}if(!v.ok)throw 0;const x=(v.headers.get("X-Ut")||"").split(",");utF=x.length==2?[+x[0],+x[1]]:null;pont=(await v.text()).trim().split("\n").filter(x=>x).map(x=>x.split(",").map(Number)).filter(x=>x.length==5&&!x.some(isNaN));utOk=1;elozo="";rajz()}catch(e){}}
-function sav(){const f=$("fs");if(!f.innerHTML)f.innerHTML=`<div><span><b>Nincs csatlakoztatva</b><br>Kitalált példaadatok</span><a href="http://192.168.4.1/">Csatlakozás</a></div>`}
+function sav(){const f=$("fs");if(!f.innerHTML)f.innerHTML=`<div><span><b>Nincs csatlakoztatva</b><br>${VALODI?"Saját adatok":"Kitalált példaadatok"} · 2. próba</span><a href="http://192.168.4.1/">Csatlakozás</a></div>`}
 function rajz(){const k=$("kap");k.textContent="Mentve: "+new Date(MENTVE*1000).toLocaleString("hu-HU",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});sav();
 if(!S){if(!elozo){$("m").innerHTML="<p>Nem érem el a tempomatot. Csatlakozz a telefonnal a tempomat Wi-Fi hálózatára.</p>"}return}
 if(cm)return;
@@ -350,18 +378,26 @@ const oraPM = s => `${Math.floor(s / 3600)} óra ${Math.floor(s / 60) % 60} perc
 const ezer = x => String(Math.round(x)).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
 const nap = d => d.toLocaleDateString("hu-HU", { year: "numeric", month: "2-digit", day: "2-digit" });
 
+const IKONSAV = `<div class="sav hb"><b>Régi ikonról nyitottad meg</b>Ez az ikon külön tárhelyet használ, ide nem jön át az adat. Töröld az ikont, és tedd ki újra Safariból, a „Megnyitás webappként” kapcsolót kikapcsolva.</div>`;
+const PELDASAV = `<div class="sav y"><b>Ez a fül még kitalált példa</b>A saját adataid a következő nagy verzióban kerülnek ide.</div>`;
+const ATVETEL = () => `<a class="bt f1" href="http://192.168.4.1/#ment">Adatok átvétele a tempomatról</a><p>Előbb csatlakozz a telefonnal a tempomat Wi-Fijére. Utána egy nyomás, és magától visszatér ide.</p>`;
 V[0] = () => {
+  if (VALODI) { const j = pontok(), hk = (S.d || "").split(" ").filter(x => x).length;
+    return (navigator.standalone ? IKONSAV : "") + `<div class="sav ki"><b>Élő adat csak csatlakozva látszik</b>Sebesség, fokozat, fordulat, hőfokok, traffipax.</div>` + ATVETEL() + `<h2>Utoljára mentve</h2>`
+      + ket("Legutóbbi út", pont.length ? sz(j.km, 1) + " km" : "–") + ket("Mentett utak", UTAKL.length + " db") + ket("Ezek összesen", sz(UTAKL.reduce((a, x) => a + x[2], 0) / 10, 1) + " km") + ket("Tárolt motorhibák", S.d ? hk + " db" : "nincs adat"); }
   const j = pontok(), o = PELDA.ossz, k = szervizek().sort((a, b) => a.arany - b.arany)[0];
-  return `<div class="d"><div class="n" style="font-size:64px">– <span class="u">km/h</span></div></div><div class="sav ki"><b>Élő adat csak csatlakozva látszik</b>Sebesség, fokozat, fordulat, hőfokok, traffipax.</div><h2>Utoljára mentve</h2>`
+  return (navigator.standalone ? IKONSAV : "") + `<div class="sav ki"><b>Élő adat csak csatlakozva látszik</b>Sebesség, fokozat, fordulat, hőfokok, traffipax.</div>` + ATVETEL() + `<h2>Utoljára mentve</h2>`
     + ket("Legutóbbi út", pont.length ? sz(j.km, 1) + " km" : "–") + ket("Összes km", ezer(o.km) + " km") + ket("Tárolt motorhibák", "1 db") + ket("Következő szerviz", h(k.nev) + "<br>" + k.szoveg);
 };
-V[3] = () => `<div class="sav ki"><b>Utoljára mentett beállítások</b>Állítani csak csatlakozva tudsz. Az „i” betűre nyomva a magyarázat most is megnyílik.</div>` + lista(0);
+const v6 = V[6];
+V[6] = () => VALODI ? `<div class="sav ki"><b>A Wi-Fi-beállítások csak csatlakozva látszanak</b>A hálózatok nevét és jelszavát nem hozom át a telefonra.</div>` : v6();
+V[3] = () => VALODI && !L ? `<div class="sav ki"><b>A beállítások még nem érhetők el</b>A tempomatprogram még nem küldi őket. A magyarázatokat már megnézheted.</div>` + lista(0) : `<div class="sav ki"><b>Utoljára mentett beállítások</b>Állítani csak csatlakozva tudsz. Az „i” betűre nyomva a magyarázat most is megnyílik.</div>` + lista(0);
 
 // ---- Összesítő ----
 let csakPiros = 0, nyitK = null;
 V[8] = () => {
   const o = PELDA.ossz, N = PELDA.naplo, fajta = x => !x[1] ? 2 : x[2] > x[1] ? 1 : 0, db = [0, 0, 0]; N.forEach(x => db[fajta(x)]++);
-  return `<h2>Távolság és idő</h2><div class="k">${cel("Összes", ezer(o.km), "km") + cel("Ebben az évben", ezer(o.ev), "km") + cel("Ebben a hónapban", ezer(o.ho), "km") + cel("Azon a napon", ezer(o.ma), "km")}</div>`
+  return (VALODI ? PELDASAV : "") + `<h2>Távolság és idő</h2><div class="k">${cel("Összes", ezer(o.km), "km") + cel("Ebben az évben", ezer(o.ev), "km") + cel("Ebben a hónapban", ezer(o.ho), "km") + cel("Azon a napon", ezer(o.ma), "km")}</div>`
     + ket("Haladás", oraPM(o.halad)) + ket("Állás", oraPM(o.all)) + ket("Összesen", oraPM(o.halad + o.all))
     + ket("Átlag haladás közben", Math.round(o.km / o.halad * 3600) + " km/h") + ket("Átlag megállásokkal", Math.round(o.km / (o.halad + o.all) * 3600) + " km/h")
     + `<h2>Rekordok</h2>` + [["Legnagyobb sebesség", o.max + " km/h", o.maxd], ["Leghosszabb út", o.hut + " km", o.hutd], ["Leghosszabb nap", o.hnap + " km", o.hnapd], ["Legmagasabb pont", o.csucs + " m", o.csucsd]].map(r => ket(r[0] + `<br><span class="s">${r[2]}</span>`, r[1])).join("")
@@ -432,6 +468,10 @@ document.addEventListener("submit", e => {
 // ---- Ami csak az egységgel működik, az itt szürke ----
 function zar() { document.querySelectorAll("#m [data-p],#m [data-s],#m [data-km],#m [data-tv],#m [data-c],#m [data-t],#m #mk,#m #tv,#fw input,#fw button,#fa input,#fa button").forEach(x => x.disabled = true); }
 
-nav(); le().then(utLe);
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+atvetel().then(async u => { nav(); await le(); await utLe(); if (u) uz(...u);
+  if (!("serviceWorker" in navigator)) return;
+  const volt = navigator.serviceWorker.controller; let ujra = 0;
+  navigator.serviceWorker.addEventListener("controllerchange", () => { if (volt && !ujra) { ujra = 1; location.reload(); } });   // új változat: egyszer újratölt
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+});
 </script></body></html>
