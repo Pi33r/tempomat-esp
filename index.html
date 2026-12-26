@@ -79,6 +79,15 @@ svg{display:block;width:100%;background:#DDE3E0}
 @keyframes m{to{stroke-dashoffset:-12}}
 @media (prefers-reduced-motion:reduce){.db path.o,.db path.h{animation:none}}
 .szt{border-left:8px solid var(--g);padding-left:12px}.szt.w{border-left-color:var(--y)}.szt.x{border-left-color:var(--r)}.szt.ni{border-left-color:var(--l)}.szt.x .f>b{color:var(--r)}
+.tk{position:relative;height:300px;overflow:hidden;background:#DDE3E0}.tk>svg{height:300px}
+.tkm{position:absolute;inset:0;overflow:hidden;background:#DDE3E0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}.tkm.nagy{position:fixed;z-index:9}.tkt header{z-index:1}
+.tkk{position:absolute;inset:0;z-index:0;isolation:isolate}.tkk img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none}.tkk img.u{opacity:0}
+.tkm svg{position:absolute;inset:0;width:100%;height:100%;background:none;pointer-events:none;z-index:2}.tkm path{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.tkg{position:absolute;right:10px;top:10px;z-index:3;display:grid;gap:6px}.tkg button{width:44px;height:44px;border:2px solid var(--i);background:#fff;font-size:24px;font-weight:600;line-height:1;padding:0}
+.tkn{position:absolute;left:10px;top:10px;z-index:3;min-height:44px;padding:0 14px;border:2px solid var(--i);background:#fff;font-weight:700;font-size:16px}
+.tkm.nagy .tkg,.tkm.nagy .tkn{top:calc(10px + env(safe-area-inset-top))}
+.tkf{position:absolute;right:0;bottom:0;z-index:3;background:rgba(255,255,255,.85);color:var(--i);font-size:12px;padding:3px 6px}
+#uz{z-index:10}
 #fs a{min-height:44px;padding:0 14px;border:2px solid var(--i);background:#fff;font-weight:700;color:var(--i);text-decoration:none;display:flex;align-items:center}
 </style></head><body>
 <header><div id="fs" role="alert"></div><div class="top"><h1>Tempomat</h1><span id="kap" role="status">Kapcsolódás…</span></div><nav role="tablist" id="nav"></nav></header>
@@ -336,14 +345,14 @@ async function mentes(autoUv){if(mfut)return;mfut=1;elozo="";rajz();const au=+au
     location.href=TAROLO+"#"+c}
   catch(e){if(!au)uz("Nem sikerült a mentés. Próbáld újra.",1);else $("uz").hidden=true}
   mfut=0;elozo="";rajz()}
-function sav(){const f=$("fs");if(!f.innerHTML)f.innerHTML=`<div><b>Nincs csatlakoztatva</b><span style="display:flex;gap:8px"><a href="http://192.168.4.1/#ment">Átvétel</a><a href="http://192.168.4.1/#tarolt">Csatlakozás</a></span></div>`}
+function sav(){const f=$("fs");if(!f.innerHTML)f.innerHTML=`<div><b>Nincs csatlakoztatva</b><span style="display:flex;gap:8px"><a href="http://192.168.4.1/#ment">Mentés a telefonra</a><a href="http://192.168.4.1/#tarolt">Csatlakozás</a></span></div>`}
 const urlap=()=>{const F=[...document.querySelectorAll("#m form")];return F.some(x=>x.contains(document.activeElement)&&document.activeElement.tagName=="INPUT"||[...x.elements].some(y=>y.tagName=="INPUT"&&y.type!="checkbox"&&y.value!=y.defaultValue))};
 function rajz(ero){const k=$("kap");k.textContent=!VALODI?"":"Mentve: "+new Date(MENTVE*1000).toLocaleString("hu-HU",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});sav();
   if(!S){if(!elozo){$("m").innerHTML="<p>Nem érem el a tempomatot. Csatlakozz a telefonnal a tempomat Wi-Fi hálózatára.</p>"}return}
   if(cm)return;
   if(huz&&($("mk")||$("tv")))return;
   if(!ero&&urlap())return;
-  const u=V[ful]()+menSor();if(u!=elozo||ero){const a=document.activeElement,j=a&&a.dataset?["p","s","i","b","f","o"].map(q=>a.dataset[q]!=null&&`[data-${q}="${a.dataset[q].replace(/"/g,"")}"]`).find(x=>x):0;elozo=u;$("m").innerHTML=`<section>${u}</section>`;zar();if(j){const b=$("m").querySelector(j);if(b)b.focus({preventScroll:true})}}}
+  const u=V[ful]()+menSor();if(u!=elozo||ero){const a=document.activeElement,j=a&&a.dataset?["p","s","i","b","f","o"].map(q=>a.dataset[q]!=null&&`[data-${q}="${a.dataset[q].replace(/"/g,"")}"]`).find(x=>x):0;elozo=u;$("m").innerHTML=`<section>${u}</section>`;zar();tkTesz();if(j){const b=$("m").querySelector(j);if(b)b.focus({preventScroll:true})}}}
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ment){mentes();return}
   if(d.g){gpxLe();return}
@@ -466,9 +475,9 @@ function autoMent(){if(!S||!S.ment||!S.le||S.mf||S.mu||S.nf||!S.uv||mfut||gfut||
   mentes(S.uv)}
 // fulek.js - amiben a tárolt oldal eltér a tempomatétól.
 const IKONSAV = `<div class="sav hb"><b>Régi ikonról nyitottad meg</b>Ez az ikon külön tárhelyet használ, ide nem jön át az adat. Töröld az ikont, és tedd ki újra Safariból, a „Megnyitás webappként” kapcsolót kikapcsolva.</div>`;
-const UTMUT = "<p>Csatlakozz a telefonnal a tempomat Wi-Fijére, aztán nyomd meg fent az Átvétel gombot. Átveszi az adatokat, és magától visszatér ide.</p>";
-const NINCS = `<div class="sav ki"><b>Még nincs mentett adat</b>Az első átvétel után itt látod az utakat, az összesítőt és a szervizkönyvet.</div>` + UTMUT;
-const REGI = `<div class="sav ki"><b>Ez még nincs a mentésben</b>Az összesítőt és a szervizkönyvet a 30-as tempomatprogram küldi át. Frissítés után vedd át újra az adatokat.</div>`;
+const UTMUT = "<p>Csatlakozz a telefonnal a tempomat Wi-Fijére, aztán nyomd meg fent a „Mentés a telefonra” gombot. Elhozza az adatokat, és magától visszatér ide.</p>";
+const NINCS = `<div class="sav ki"><b>Még nincs mentett adat</b>Az első mentés után itt látod az utakat, az összesítőt és a szervizkönyvet.</div>` + UTMUT;
+const REGI = `<div class="sav ki"><b>Ez még nincs a mentésben</b>Az összesítőt és a szervizkönyvet a 30-as tempomatprogram küldi át. Frissítés után mentsd újra az adatokat.</div>`;
 menSor = () => ""; autoMent = () => {};
 const eredeti = V.slice();
 V[0] = () => { if (!VALODI) return (navigator.standalone ? IKONSAV : "") + NINCS;
@@ -484,6 +493,69 @@ V[9] = () => !VALODI ? NINCS : O && SZ && ADAT.s ? `<div class="sav ki"><b>Most 
 [1, 2, 4].forEach(i => V[i] = () => VALODI ? eredeti[i]() : NINCS);
 // Ami csak az egységgel működik, az itt szürke
 function zar() { document.querySelectorAll("#m [data-p],#m [data-s],#m [data-km],#m [data-tv],#m [data-c],#m [data-t],#m #mk,#m #tv,#m form input,#m form button,#m [data-o^=kesz],#m [data-o=nulla]").forEach(x => x.disabled = true); }
+// terkep.js - az útvonal valódi térképen (OpenStreetMap). Saját kód: kívülről CSAK térképképek jönnek, program nem.
+// Az egyszerű rajz mindig ott van alatta; a térkép akkor jelenik meg fölötte, amikor az első képe megjött (internet nélkül marad a rajz).
+// Az OSM feltételei: látszó felirat, nincs előre letöltés és offline mentés; eladott termékhez más (fizetős) szolgáltató kell. Csere: TK_KEP.
+const TK_KEP = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`, TK_MAX = 18, TK_MIN = 3;
+const rajzT = terkep; let tkP = null, tkM = null;
+const tkBe = () => tar("terkep") !== "0";
+const tkKam = P => O ? O.kn.filter(x => x[0] >= P[0][0] - 5 && x[0] <= P[P.length - 1][0] + 60) : [];
+terkep = (P, el) => { if (P.length < 2) return rajzT(P, el); tkP = P;
+  return `<div class="tk">${rajzT(P, el).replace(/<p[\s\S]*$/, "")}</div><p style="padding-bottom:10px">Fehér pont: indulás. Sárga pont: érkezés.${tkKam(P).length ? " Zöld és piros pont: traffipax, koppints rá." : ""}</p>`
+    + `<div class="r"><span>Térkép mutatása<br><span class="s">Internet kell hozzá. A térkép szolgáltatója látja, melyik környéket nézed.</span></span><button class="kp" data-tkb="1" aria-pressed="${tkBe()}" aria-label="Térkép mutatása">${tkBe() ? "BE" : "KI"}</button></div>`; };
+const vil = (la, lo) => { const s = Math.sin(la / 1e6 * Math.PI / 180); return [lo / 1e6 / 360 + .5, .5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)]; };   // 0..1 világtérkép (Mercator)
+function tkUj(P) {
+  const e = document.createElement("div"), W = P.map(p => vil(p[1], p[2])), E0 = 2 ** 20;
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0; W.forEach(([x, y]) => { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); });
+  const ox = (x0 + x1) / 2, oy = (y0 + y1) / 2; let d = "", u = null;
+  P.forEach((p, i) => { d += (!u || p[0] - u[0] > 600 || p[0] < u[0] ? "M" : "L") + ((W[i][0] - ox) * E0).toFixed(2) + " " + ((W[i][1] - oy) * E0).toFixed(2); u = p; });
+  e.className = "tkm"; e.hidden = true;
+  e.innerHTML = `<div class="tkk"></div><svg aria-hidden="true"><g><path d="${d}" stroke="#fff" stroke-width="9"/><path d="${d}" stroke="#1F4FD1" stroke-width="5"/></g></svg>`
+    + `<div class="tkg"><button data-tk="+" aria-label="Nagyítás">+</button><button data-tk="-" aria-label="Kicsinyítés">−</button><button data-tk="0" aria-label="Az egész út">⤢</button></div><button class="tkn" data-tk="n">Nagy térkép</button>`
+    + `<a class="tkf" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap közreműködők</a>`;
+  const [kepek, svg] = e.children, g = svg.firstChild, m = { e, P, z: 10, x: ox, y: oy, kesz: 0 }, T = new Map();
+  const jel = (p, r, f, cim) => { const c = document.createElementNS("http://www.w3.org/2000/svg", "circle"); c.setAttribute("r", r); c.setAttribute("fill", f); c.setAttribute("stroke", "#101413"); c.setAttribute("stroke-width", 3); svg.append(c); return { c, x: p[0], y: p[1], cim }; };
+  const J = tkKam(P).map(k => jel(vil(k[3], k[4]), 9, !k[1] ? "#7A8580" : k[5] & 1 ? "#C4261D" : "#1E8A54", `Traffipax, ${idoS(k[0])}. ${k[1] ? "Megengedett: " + k[1] + " km/h" : "Ismeretlen határ"}, te: ${k[2]} km/h.`));
+  J.push(jel(W[0], 7, "#fff"), jel(W[W.length - 1], 9, "#FFB81C"));
+  const hatar = z => Math.max(TK_MIN, Math.min(TK_MAX, z));
+  m.egesz = () => { m.x = ox; m.y = oy; m.z = Math.min(16, hatar(Math.log2(Math.min((e.clientWidth - 136) / 256 / Math.max(x1 - x0, 1e-7), (e.clientHeight - 130) / 256 / Math.max(y1 - y0, 1e-7))))); m.rajz(); };
+  m.rajz = () => { const w = e.clientWidth, h = e.clientHeight; if (!w || !tkBe()) return;
+    m.y = Math.max(0, Math.min(1, m.y)); const S = 256 * 2 ** m.z, l = hatar(Math.round(m.z)), n = 2 ** l, s = S / n, X = m.x * S - w / 2, Y = m.y * S - h / 2, kell = m.kell = new Set();
+    for (let ty = Math.max(0, Math.floor(Y / s)); ty <= Math.min(n - 1, Math.floor((Y + h) / s)); ty++) for (let tx = Math.floor(X / s); tx <= Math.floor((X + w) / s); tx++) {
+      const k = l + "/" + tx + "/" + ty; kell.add(k); if (T.has(k)) continue;
+      const c = new Image(); c.alt = ""; c.draggable = false; c.className = "u"; T.set(k, c);
+      c.onload = () => { c.className = ""; m.kesz = 1; e.hidden = false; takar(); }; c.onerror = () => { c.remove(); T.delete(k); };
+      c.src = TK_KEP(l, (tx % n + n) % n, ty); kepek.append(c); }
+    T.forEach((c, k) => { const [a, tx, ty] = k.split("/").map(Number), q = S / 2 ** a; c.style.cssText = `z-index:${a == l ? 1 : 0};width:${q + .5}px;height:${q + .5}px;transform:translate(${tx * q - X}px,${ty * q - Y}px)`; });
+    takar(); g.setAttribute("transform", `translate(${ox * S - X} ${oy * S - Y}) scale(${S / E0})`);
+    J.forEach(j => { j.c.setAttribute("cx", j.px = j.x * S - X); j.c.setAttribute("cy", j.py = j.y * S - Y); }); };
+  const takar = () => { if (m.kell && [...m.kell].every(k => T.has(k) && !T.get(k).className)) T.forEach((c, k) => { if (!m.kell.has(k)) { c.remove(); T.delete(k); } }); };   // a régi képek maradnak, amíg az újak meg nem jönnek
+  // a kép egyik pontja (a -> b, képernyőn) a helyén marad, miközben a nagyítás z lesz
+  m.ide = (z, a, b) => { z = hatar(z); const S = 256 * 2 ** m.z, S2 = 256 * 2 ** z, w = e.clientWidth / 2, h = e.clientHeight / 2; m.x += (a[0] - w) / S - (b[0] - w) / S2; m.y += (a[1] - h) / S - (b[1] - h) / S2; m.z = z; };
+  const U = new Map(); let mozd = 0, kf = 0; const ker = () => { if (!kf) kf = requestAnimationFrame(() => { kf = 0; m.rajz(); }); };
+  const hol = v => { const r = e.getBoundingClientRect(); return [v.clientX - r.left, v.clientY - r.top]; }, tavk = (a, b) => Math.max(10, Math.hypot(a[0] - b[0], a[1] - b[1])), koz = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  e.addEventListener("pointerdown", v => { if (v.target.closest("button,a")) return; e.setPointerCapture(v.pointerId); if (!U.size) mozd = 0; U.set(v.pointerId, hol(v)); });
+  e.addEventListener("pointermove", v => { const r = U.get(v.pointerId); if (!r) return; const q = hol(v);   // egy ujj mozgat, kettő nagyít
+    if (U.size == 1) { mozd += Math.hypot(q[0] - r[0], q[1] - r[1]); m.ide(m.z, r, q); }
+    else if (U.size == 2) { mozd = 99; const o = [...U].find(([k]) => k != v.pointerId)[1]; m.ide(m.z + Math.log2(tavk(q, o) / tavk(r, o)), koz(r, o), koz(q, o)); }
+    U.set(v.pointerId, q); ker(); });
+  const fel = v => { if (!U.delete(v.pointerId) || v.type != "pointerup" || U.size || mozd > 8) return; const q = hol(v), k = J.filter(j => j.cim).map(j => [Math.hypot(j.px - q[0], j.py - q[1]), j]).sort((a, b) => a[0] - b[0])[0]; if (k && k[0] < 24) uz(k[1].cim); };
+  e.addEventListener("pointerup", fel); e.addEventListener("pointercancel", fel);
+  e.addEventListener("wheel", v => { v.preventDefault(); const q = hol(v); m.ide(m.z - Math.max(-60, Math.min(60, v.deltaY)) / 120, q, q); ker(); }, { passive: false });
+  e.addEventListener("click", v => { const b = v.target.closest("[data-tk]"); if (!b) return; const k = b.dataset.tk, c = [e.clientWidth / 2, e.clientHeight / 2];
+    if (k == "+") { m.ide(m.z + 1, c, c); m.rajz(); } else if (k == "-") { m.ide(m.z - 1, c, c); m.rajz(); } else if (k == "0") m.egesz();
+    else { const be = e.classList.toggle("nagy"); b.textContent = be ? "Bezárás" : "Nagy térkép"; document.body.style.overflow = be ? "hidden" : ""; document.documentElement.classList.toggle("tkt", be); m.egesz(); } });
+  return m;
+}
+function tkTesz() {                                      // minden kirajzolás után: a térkép visszakerül a helyére
+  const h = document.querySelector("#m .tk"); if (!h) return;
+  if (!tkBe()) return;
+  const uj = !tkM || tkM.P != tkP; if (uj) tkM = tkUj(tkP);
+  h.append(tkM.e); tkProba(uj); }
+function tkProba(uj) { const m = tkM; m.e.hidden = false; uj ? m.egesz() : m.rajz(); m.e.hidden = !m.kesz; }
+addEventListener("resize", () => tkM && tkM.e.isConnected && tkProba());
+addEventListener("online", () => tkM && tkM.e.isConnected && tkProba());
+document.addEventListener("click", e => { if (!e.target.closest("[data-tkb]")) return; tar("terkep", tkBe() ? "0" : "1"); tkM = null; rajz(1); });
 
 atvetel().then(async u => { nav(); await osszLe(); await szLe(); await le(); await utLe(); await utakLe(); if (u) uz(...u);
   if (!("serviceWorker" in navigator)) return;
