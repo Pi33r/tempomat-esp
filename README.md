@@ -4,6 +4,7 @@ ESP32-C3 SuperMini traffipax-figyelmeztető (a motoros tempomat része) – önf
 
 - `traffipax/verzio.txt` – az aktuális kiadás száma (egyetlen egész szám). Az ESP induláskor ezt nézi meg.
 - `traffipax/traffipax.bin` – az aktuális kiadás lefordított programja (az Arduino `*.ino.bin` fájlja, átnevezve).
+- `traffipax/kamerak.csv` – a traffipaxlista (a 34.1-es programtól). Új kamera = egy új sor a végére: `szélesség, hosszúság, határ, irány, megjegyzés` (irány: -1 = mindkét irányból jelez). Módosításkor az első sor dátumát is írd át. Ehhez nem kell új program és `verzio.txt`-módosítás.
 - `traffipax/forras/` – a kiadott verziók forrása (ESP + a hozzá tartozó Nano R4 LED-program).
 
 **Kiadás szabálya:** a `.bin` és a `verzio.txt` mindig EGY commitban változik, a `verzio.txt` száma = a programban lévő `FW_VERZIO`, és mindig nagyobb, mint az előző.
