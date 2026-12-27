@@ -1,4 +1,4 @@
-# datum: 2026-12-27 16:50
+# datum: 2026-12-27 17:48
 # (A fenti datumot minden modositaskor ird at, ez latszik a telefonon.) Traffipaxlista a tempomathoz. Uj kamera: egy uj sor a fajl vegere. Uj ESP-program NEM kell hozza.
 # szelesseg, hosszusag, hatar (km/h, 0 = ismeretlen), irany (-1 = mindket irany), megjegyzes (vesszo nelkul is, vesszovel is jo)
 # Forras: OpenStreetMap (c) OpenStreetMap kozremukodok, ODbL; ORFK cimlista 2025-08; sajto; kezi felvetel
@@ -1429,3 +1429,4 @@
 47.412400, 19.174800, 50, -1, Budapest XVIII. kerület - Nagykőrösi út
 47.665254, 19.432993, 50, -1, Iklad - Szabadság út – Ötikerházak utca
 47.675478, 19.365760, 50, -1, Vácegres - Községháza, a két buszmegálló között (Bence, 2026-12-27)
+47.670676, 19.308052, 50, -1, Erdőkertes - Fő út 58. (Bence, 2026-12-27)
