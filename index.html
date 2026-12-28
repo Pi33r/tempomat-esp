@@ -51,7 +51,7 @@ p{margin:0;padding:10px 20px 0;color:var(--m);font-size:16px}
 .ns{border:0;background:none;padding:0;text-align:left;min-height:48px;display:flex;align-items:center;gap:8px;line-height:1.2}
 .ib{width:24px;height:24px;border-radius:50%;background:var(--i);color:#fff;font:700 15px/24px Georgia,serif;text-align:center;flex:none}
 .e{width:78px;text-align:center;font-size:18px;flex:none}
-.ut{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);background:#fff;padding:12px 20px;min-height:72px;line-height:1.35}
+.ho{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;padding:14px 20px;border:0;border-bottom:1px solid var(--l);background:none;font:inherit;color:inherit;cursor:pointer}.ho>span:last-child{font-size:24px;line-height:1}.ut{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--l);background:#fff;padding:12px 20px;min-height:72px;line-height:1.35}
 .ut b{font-size:17px}
 .bu{background:#fff;padding:0 16px 16px;border-bottom:1px solid var(--l)}
 .bu>div{position:relative;background:#FFE3A3;border-radius:14px;padding:14px 16px}
@@ -99,7 +99,7 @@ svg{display:block;width:100%;background:#DDE3E0}
 // A lap fetch() hívásai innen kapják a választ.
 const URES = { utak: [], o: null, s: null, a: { ver: 0, nv: -1, gh: 0, mem: 0, mkm: 0, tav: 70, cam: 1, auto: 0, rec: 0, gs: 0, rejt: 0, ment: 0, uz: 0 } };
 const ALAPA = { v: 0, fix: 0, sat: 0, hz: 0, sta: 0, ssid: "", ap: "", w: ["", "", ""], cim: [], up: 0, heap: 0, x: "", t: "", l: "", n: "", d: "" };
-let ADAT = { ...URES, a: { ...ALAPA, ...URES.a } }, VALODI = 0, UTAKL = [], MENTVE = 0;
+let ADAT = { ...URES, p: [], a: { ...ALAPA, ...URES.a } }, VALODI = 0, UTAKL = [], MENTVE = 0;
 const MKULCS = "tempomat-mentes-1", SZAMOK = ["ver", "nv", "gh", "mem", "mkm", "tav", "cam", "auto", "rec", "gs", "rejt", "ment", "uz"];
 const szam1 = x => { const n = Number(x); if (!Number.isFinite(n)) throw 0; return n; };
 const sorok = (x, n, max) => { if (!Array.isArray(x) || x.length > max) throw 0; return x.map(y => { if (!Array.isArray(y) || y.length != n) throw 0; return y.map(szam1); }); };
@@ -110,23 +110,48 @@ function ellenoriz(o) {                                  // csak számot és ár
   let oo = null, s = null;
   if (o.o) { const l = (k, n) => sorok([o.o[k]], n, 1)[0]; oo = { k: szam1(o.o.k), em: szam1(o.o.em), kn: sorok(o.o.kn, 6, 100) }; [["m", 6], ["n", 3], ["s", 3], ["mx", 2], ["cs", 2], ["hu", 2], ["hn", 2], ["db", 2], ["kd", 3]].forEach(([k, n]) => oo[k] = l(k, n)); }
   if (o.s && o.s.v === 1 && Array.isArray(o.s.t) && o.s.t.length <= 30) s = { v: 1, o: szam1(o.s.o), om: szam1(o.s.om), t: o.s.t.map(x => { if (!Array.isArray(x) || x.length != 7 || !Array.isArray(x[6])) throw 0; return [szoveg(x[0], 40), szam1(x[1]), dat1(x[2]), szam1(x[3]), szam1(x[4]), szoveg(x[5], 80), x[6].slice(0, 5).map(e => [dat1(e[0]), szam1(e[1])])]; }) };
-  return { f: 1, i: szam1(o.i), a, u: sorok(o.u, 10, 80), p: o.p.map(x => { if (!Array.isArray(x) || x.length % 5) throw 0; return x.map(szam1); }), o: oo, s, r: o.r === 1 ? 1 : 0, uv: szam1(o.uv || 0) };
+  return { f: 1, i: szam1(o.i), a, u: sorok(o.u, 10, 5000), p: o.p.map(x => { if (!Array.isArray(x) || x.length % 5) throw 0; return x.map(szam1); }), o: oo, s, r: o.r === 1 ? 1 : 0, uv: szam1(o.uv || 0), m: szam1(o.m || 0) };
 }
 async function kicsomagol(fajta, s) {
   const b = Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
   return ellenoriz(JSON.parse(fajta == "m" ? await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).text() : new TextDecoder().decode(b)));
 }
+function kibont(x) { const ki = [], e = [0, 0, 0, 0, 0]; for (let i = 0; i < x.length; i += 5) { for (let k = 0; k < 5; k++) e[k] += x[i + k]; ki.push(e.slice()); } return ki; }
 function betolt(o) {
-  const utak = o.p.map(x => { const ki = [], e = [0, 0, 0, 0, 0]; for (let i = 0; i < x.length; i += 5) { for (let k = 0; k < 5; k++) e[k] += x[i + k]; ki.push(e.slice()); } return ki; });
-  ADAT = { utak, a: { ...ALAPA, ...o.a }, o: o.o, s: o.s }; UTAKL = o.u; MENTVE = o.i; VALODI = 1;
+  ADAT = { p: o.p, a: { ...ALAPA, ...o.a }, o: o.o, s: o.s }; UTAKL = o.u; MENTVE = o.i; VALODI = 1;
 }
+// 6. változat: a tempomat (38-tól) csak az új utakat küldi, ezért az átvett adat a meglévőhöz adódik. Egy út azonosítója a kezdete;
+// a folytatódó út a hosszabbat kapja. Az utakon kívül minden (összesítő, szervizkönyv, beállítások) az új csomagból jön.
+function egyesit(regi, uj) {
+  const U = regi.u.map((x, i) => [x, regi.p[i]]);
+  uj.u.forEach((x, i) => {
+    const p = uj.p[i], van = U.find(y => y[0][0] <= x[0] && y[0][1] >= x[1]);        // ez (vagy a teljesebb változata) már megvan
+    if (van) { if (!van[1].length && p.length && van[0][0] == x[0]) van[1] = p; return; }
+    const regiP = U.find(y => y[0][0] == x[0]);
+    for (let k = U.length - 1; k >= 0; k--) if (U[k][0][0] >= x[0] && U[k][0][1] <= x[1]) U.splice(k, 1);
+    U.push([x, p.length || !regiP ? p : regiP[1]]);
+  });
+  U.sort((a, b) => a[0][0] - b[0][0]);
+  return { ...uj, u: U.map(x => x[0]), p: U.map(x => x[1]) };
+}
+function eltarol(o) {                                    // ha nem fér el, a legrégebbi utak rajza marad ki (az adataik megmaradnak)
+  for (let ki = 0; ; ) {
+    try { localStorage.setItem(MKULCS, JSON.stringify(o)); return ki; }
+    catch (e) { let n = Math.max(1, Math.ceil(o.p.filter(x => x.length).length / 10)); const volt = ki; for (let i = 0; i < o.p.length && n; i++) if (o.p[i].length) { o.p[i] = []; ki++; n--; } if (ki == volt) throw e; }
+  }
+}
+const eddig = () => UTAKL.reduce((a, x) => Math.max(a, x[1]), 0);                      // eddig vannak meg az utak
+const horog = x => "http://192.168.4.1/#" + x + (ADAT.a.ver >= 3800 ? "&t=" + eddig() : "");   // a 38-as laptól: ezt is megmondjuk neki
 async function atvetel() {
   const m = location.hash.match(/^#([mj])=([\w-]+)$/); let uzenet = null;
   if (m) {
     history.replaceState(null, "", location.pathname);   // az adat ne maradjon a címsorban
-    try { const o = await kicsomagol(m[1], m[2]); betolt(o); uzenet = ["Átvéve: " + o.u.length + " út"];
-      try { localStorage.setItem(MKULCS, JSON.stringify(o)); if (o.r && o.uv > 1e9) setTimeout(() => location.replace("http://192.168.4.1/#ok=" + Math.floor(o.uv)), 300); }   // automatikus mentés: vissza a tempomathoz
-      catch (e) { uzenet = ["Az adat megjött, de a telefon nem engedi eltárolni.", 1]; } }
+    try { const uj = await kicsomagol(m[1], m[2]); let regi = null; try { const t = localStorage.getItem(MKULCS); if (t) regi = ellenoriz(JSON.parse(t)); } catch (e) {}
+      const o = regi ? egyesit(regi, uj) : uj; betolt(o);
+      uzenet = [(uj.u.length ? "Átvéve: " + uj.u.length + " út." : "Nincs új út, a többi adat frissült.") + (uj.m > 0 ? " Még " + uj.m + " út vár, mentsd el újra." : "")];
+      try { const ki = eltarol(o); if (ki) uzenet[0] += " Kevés a hely: a legrégebbi utak rajza kimaradt.";
+        if (uj.r && uj.uv > 1e9) setTimeout(() => location.replace(horog("ok=" + Math.floor(uj.uv))), 300); }   // automatikus mentés: vissza a tempomathoz
+      catch (e) { if (regi) betolt(regi); uzenet = ["Az adat megjött, de a telefon nem engedi eltárolni.", 1]; } }
     catch (e) { uzenet = ["Az átadott adat hibás, nem vettem át.", 1]; }
   }
   if (!VALODI) try { const t = localStorage.getItem(MKULCS); if (t) betolt(ellenoriz(JSON.parse(t))); } catch (e) {}
@@ -139,7 +164,7 @@ window.fetch = async (cim, o) => {
   if (u.pathname == "/a.json") return valasz(JSON.stringify(ADAT.a));
   if (u.pathname == "/ossz.json") return ADAT.o ? valasz(JSON.stringify(ADAT.o)) : new Response("", { status: 404 });
   if (u.pathname == "/szerviz") return valasz(JSON.stringify(ADAT.s));
-  const ut = (q.get("e") ? ADAT.utak[UTAKL.findIndex(x => x[0] == +q.get("e"))] : ADAT.utak[ADAT.utak.length - 1]) || [];
+  const ut = kibont((q.get("e") ? ADAT.p[UTAKL.findIndex(x => x[0] == +q.get("e"))] : (ADAT.p || [])[(ADAT.p || []).length - 1]) || []);
   if (u.pathname == "/ut.csv") return valasz(ut.map(p => p.join(",")).join("\n"));
   if (u.pathname == "/utak.json") return valasz(JSON.stringify({ u: UTAKL }));
   if (u.pathname == "/ut.gpx" && ut.length) { const n = new Date(ut[0][0] * 1000).toLocaleDateString("sv-SE");
@@ -152,7 +177,7 @@ const HANG=[6,7,8,14,15,17];
 const KOD=",Fék|Kuplung|Üres|Megszakadt a CAN-adat|Túl nagy sebességhiba|Gomb|Rossz a tápfeszültség mérése|Hibás gázmarkolat-jel|Gázadás|Nem válaszol a gázjel-áramkör|Túl lassú|Gyorsváltó|Hiányzik a kuplung adata|Hiányzik a sebesség adata|Hiányzik a fokozat adata|Nem válaszol a gázmérő|Túl távol a régi sebesség|Lefagyott és újraindult|Beragadt gomb|Feszültségesés|Hibás az átkapcsoló|CAN-modul hiba|CAN-busz hiba|I2C-busz hiba|Beragadt gyorsváltó-jel|Beragadt fékjel|Kipörgésgátló|Zárlat a gombok vezetékén|Szakadt a gombok vezetéke".slice(1).split("|");
 const $=i=>document.getElementById(i),h=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const F=["Műszerek","Útvonal","Korábbi utak","Beállítások","Hibák","Teszt","Wi-Fi","Rendszer","Összesítő","Szerviz"],SOR=[0,1,2,8,9,3,4,5,6,7];
-let ful=0,S=null,T=null,L=null,ny=null,pont=[],utOk=0,utolso=0,kuld=0,elozo="",mutat={},huz=null,utF=null,cm=null,UT=null,ud=null,udP=null,utakOk=0;
+let ful=0,S=null,T=null,L=null,ny=null,pont=[],utOk=0,utolso=0,kuld=0,elozo="",mutat={},huz=null,utF=null,cm=null,UH=null,HU={},HN=null,ud=null,udP=null,utakOk=0;
 const KMS=[...Array(20).keys()].map(i=>i+1).concat([...Array(16).keys()].map(i=>25+i*5),[...Array(30).keys()].map(i=>110+i*10));
 const kmI=k=>KMS.reduce((b,x,i)=>Math.abs(x-k)<Math.abs(KMS[b]-k)?i:b,0);
 const sz=(x,d=0)=>x.toFixed(d).replace(".",",");
@@ -303,15 +328,24 @@ async function cmMuvelet(x){
 const oraP=s=>Math.floor(s/3600)+":"+String(Math.floor(s/60)%60).padStart(2,"0");
 const idoS=t=>new Date(t*1000).toLocaleString("hu-HU",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 function korabbi(){
-  if(ud!=null&&UT&&UT[ud]){const x=UT[ud],km=x[2]/10,t=x[3];
+  const X=ud!=null&&utE(ud);if(X){const x=X,km=x[2]/10,t=x[3];
     return`<button class="bt" data-ub="1">← Vissza a listához</button><h2>${idoS(x[0])} – ${new Date(x[1]*1000).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</h2>`+(udP?terkep(udP,0):"<p>A rajz betöltése…</p>")
      +`<div class="k">${cel("Távolság",sz(km,1),"km")+cel("Haladási idő",oraP(t),"óra")+cel("Átlag",t>30?Math.round(km/t*3600):"–","km/h")+cel("Legnagyobb",x[4]||"–","km/h")}</div><div class="k">${cel("Emelkedés",x[5],"m")+cel("Ereszkedés",x[6],"m")+cel("Legalacsonyabb",x[7],"m")+cel("Legmagasabb",x[8],"m")}</div>`
-     +(x[9]?"<p>Az eleje hiányzik: a memória már felülírta.</p>":"")+`<button class="bt f1" data-ug="1"${gfut||S.mf?" disabled":""}>${gfut?"Letöltés…":"Út letöltése GPX-ben"}</button><p>A telefonra mentett adatból készül, ehhez sem internet, sem tempomat nem kell.</p>`}
-  if(!UT)return`<p>${utakOk?"Nem sikerült betölteni a listát.":"Az utak betöltése…"}</p>`;
-  if(!UT.length)return`<p>${S.mkm?`Még nincs ${S.mkm} km-nél hosszabb út.`:"Még nincs rögzített út."}</p>`;
-  return"<h2>Korábbi utak</h2>"+UT.map((x,i)=>i).reverse().map(i=>{const x=UT[i],km=x[2]/10,t=x[3];return`<button class="ut" data-ut="${i}"><b>${idoS(x[0])} – ${new Date(x[1]*1000).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</b><br><span class="s">${sz(km,1)} km · ${oraP(t)} óra · átlag ${t>30?Math.round(km/t*3600):"–"} km/h · legnagyobb ${x[4]||"–"} km/h · ↑${x[5]} m ↓${x[6]} m${x[9]?" · az eleje hiányzik":""}</span></button>`}).join("")}
-async function utakLe(){try{const v=await fetch("/utak.json?tz="+tz(),{cache:"no-store"});if(v.status==503){setTimeout(utakLe,1500);return}if(!v.ok)throw 0;UT=(await v.json()).u;utakOk=1;if(ud!=null&&!UT[ud])ud=null;elozo="";rajz()}catch(e){utakOk=1;rajz()}}
-async function reszLe(i){const x=UT[i];try{const v=await fetch("/ut.csv?tz="+tz()+"&e="+x[0]+"&u="+x[1],{cache:"no-store"});if(v.status==503){setTimeout(()=>reszLe(i),1500);return}if(!v.ok)throw 0;
+     +(x[9]?"<p>Az eleje hiányzik: a memória már felülírta.</p>":"")+`<button class="bt f1" data-ug="1"${gfut||S.mf?" disabled":""}>${gfut?"Letöltés…":"Út letöltése GPX-ben"}</button><p>Ehhez nem kell internet, elég a tempomat hálózata.</p>`}
+  if(!UH)return`<p>${utakOk?"Nem sikerült betölteni a listát.":"Az utak betöltése…"}</p>`;
+  if(!UH.length)return`<p>${S.mkm?`Még nincs ${S.mkm} km-nél hosszabb út.`:"Még nincs rögzített út."}</p>`;
+  return"<h2>Korábbi utak</h2>"+[...UH].reverse().map(([k,db,km])=>{const ny=HN.has(k),l=HU[k];return`<button class="ho" data-ho="${k}" aria-expanded="${ny}"><span><b>${HON[k%12]} ${Math.floor(k/12)}</b><br><span class="s">${db} út · ${sz(km/10,km<1000?1:0)} km</span></span><span aria-hidden="true">${ny?"−":"+"}</span></button>`+(ny?l?[...l].reverse().map(utSor).join(""):"<p>Az utak betöltése…</p>":"")}).join("")}
+const HON="január,február,március,április,május,június,július,augusztus,szeptember,október,november,december".split(",").map(x=>x[0].toUpperCase()+x.slice(1));
+const utE=e=>{for(const k in HU){const x=HU[k].find(x=>x[0]==e);if(x)return x}return null};
+const hoK=e=>{const d=new Date((e+tz()*60)*1000);return d.getUTCFullYear()*12+d.getUTCMonth()}; // ugyanugy szamol, mint az ESP
+const utSor=x=>{const km=x[2]/10,t=x[3];return`<button class="ut" data-ut="${x[0]}"><b>${idoS(x[0])} – ${new Date(x[1]*1000).toLocaleTimeString("hu-HU",{hour:"2-digit",minute:"2-digit"})}</b><br><span class="s">${sz(km,1)} km · ${oraP(t)} óra · átlag ${t>30?Math.round(km/t*3600):"–"} km/h · legnagyobb ${x[4]||"–"} km/h · ↑${x[5]} m ↓${x[6]} m${x[9]?" · az eleje hiányzik":""}</span></button>`};
+async function utakLe(){try{const v=await fetch("/utak.json?tz="+tz(),{cache:"no-store"});if(v.status==503){setTimeout(utakLe,1500);return}if(!v.ok)throw 0;
+  const j=await v.json(),g={};j.u.forEach(x=>(g[hoK(x[0])]=g[hoK(x[0])]||[]).push(x));
+  const U=j.h||Object.keys(g).map(k=>[+k,g[k].length,g[k].reduce((a,x)=>a+x[2],0)]),uj={};
+  U.forEach(([k,db])=>{if(g[k]&&g[k].length==db)uj[k]=g[k];else if(HU[k]&&HU[k].length==db)uj[k]=HU[k]});
+  if(!HN)HN=new Set(U.length?[U[U.length-1][0]]:[]);UH=U;HU=uj;utakOk=1;if(ud!=null&&!utE(ud))ud=null;elozo="";rajz();U.forEach(([k])=>HN.has(k)&&!HU[k]&&hoLe(k))}catch(e){utakOk=1;rajz()}}
+async function hoLe(k){try{const v=await fetch("/utak.json?tz="+tz()+"&h="+k,{cache:"no-store"});if(v.status==503){setTimeout(()=>HN.has(k)&&hoLe(k),1500);return}if(!v.ok)throw 0;HU[k]=(await v.json()).u;elozo="";rajz()}catch(e){HN.delete(k);uz("Nem sikerült betölteni ezt a hónapot. Próbáld újra.",1);elozo="";rajz()}}
+async function reszLe(i){const x=utE(i);if(!x)return;try{const v=await fetch("/ut.csv?tz="+tz()+"&e="+x[0]+"&u="+x[1],{cache:"no-store"});if(v.status==503){setTimeout(()=>reszLe(i),1500);return}if(!v.ok)throw 0;
   if(ud!=i)return;udP=(await v.text()).trim().split("\n").filter(a=>a).map(a=>a.split(",").map(Number)).filter(a=>a.length==5&&!a.some(isNaN));elozo="";rajz()}catch(e){}}
 function minKm(){const k=S.mkm||1,i=kmI(k);return`<div class="r cs"><div><div class="f"><label for="mk">Legrövidebb út</label><b id="mkt">${k} km</b></div><div class="f"><button class="pm" data-km="-1" aria-label="Kevesebb"${i<1?" disabled":""}>−</button><input type="range" id="mk" min="0" max="${KMS.length-1}" step="1" value="${i}" aria-valuetext="${k} km"><button class="pm" data-km="1" aria-label="Több"${i>=KMS.length-1?" disabled":""}>+</button></div></div></div><p>Az ennél rövidebb utat nem küldi el, és itt sem mutatja. Így az arrébb állásból nem lesz e-mail. A 3 óránál rövidebb megállás nem vágja ketté az utat.</p>${k>150?"<p>A memóriába kb. 150-250 km fér. Hosszabb útnak csak a vége marad meg.</p>":""}`}
 function kmMent(i){const k=KMS[Math.max(0,Math.min(KMS.length-1,i))];huz=null;allit("mkm",k,"legrövidebb út "+k+" km")}
@@ -345,7 +379,7 @@ async function mentes(autoUv){if(mfut)return;mfut=1;elozo="";rajz();const au=+au
     location.href=TAROLO+"#"+c}
   catch(e){if(!au)uz("Nem sikerült a mentés. Próbáld újra.",1);else $("uz").hidden=true}
   mfut=0;elozo="";rajz()}
-function sav(){const f=$("fs");if(!f.innerHTML)f.innerHTML=`<div><b>Nincs csatlakoztatva</b><span style="display:flex;gap:8px"><a href="http://192.168.4.1/#ment">Mentés a telefonra</a><a href="http://192.168.4.1/#tarolt">Csatlakozás</a></span></div>`}
+function sav(){const f=$("fs");if(f.dataset.t!=horog(""))f.dataset.t=horog(""),f.innerHTML=`<div><b>Nincs csatlakoztatva</b><span style="display:flex;gap:8px"><a href="${horog("ment")}">Mentés a telefonra</a><a href="${horog("tarolt")}">Csatlakozás</a></span></div>`}
 const urlap=()=>{const F=[...document.querySelectorAll("#m form")];return F.some(x=>x.contains(document.activeElement)&&document.activeElement.tagName=="INPUT"||[...x.elements].some(y=>y.tagName=="INPUT"&&y.type!="checkbox"&&y.value!=y.defaultValue))};
 function rajz(ero){const k=$("kap");k.textContent=!VALODI?"":"Mentve: "+new Date(MENTVE*1000).toLocaleString("hu-HU",{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"});sav();
   if(!S){if(!elozo){$("m").innerHTML="<p>Nem érem el a tempomatot. Csatlakozz a telefonnal a tempomat Wi-Fi hálózatára.</p>"}return}
@@ -364,7 +398,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(d.cmx){cmMuvelet(d.cmx);return}
   if(d.ut!=null){ud=+d.ut;udP=null;elozo="";rajz();scrollTo(0,0);reszLe(ud);return}
   if(d.ub){ud=null;udP=null;elozo="";rajz();return}
-  if(d.ug){gpxLe("e="+UT[ud][0]+"&u="+UT[ud][1]);return}
+  if(d.ug){const x=utE(ud);if(x)gpxLe("e="+x[0]+"&u="+x[1]);return}
+  if(d.ho){const k=+d.ho;if(HN.has(k))HN.delete(k);else{HN.add(k);if(!HU[k])hoLe(k)}elozo="";rajz();return}
   if(d.f!=null){huz=null;ful=+d.f;elozo="";nav();rajz(1);scrollTo(0,0);if(ful==1)utLe();if(ful==2){ud=null;udP=null;utakLe()}if(ful>=8){osszLe();if(ful==9)szLe()}}
   else if(d.b!=null){ny=ny==d.b?null:d.b;rajz()}
   else if(d.t){af=-1;clearInterval(aora);tesztIndul()}
