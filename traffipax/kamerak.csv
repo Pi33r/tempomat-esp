@@ -1,4 +1,4 @@
-# datum: 2026-12-29 19:04
+# datum: 2026-12-29 19:15
 # (A fenti datumot minden modositaskor ird at, ez latszik a telefonon.) Traffipaxlista a tempomathoz. Uj kamera: egy uj sor a fajl vegere. Uj ESP-program NEM kell hozza.
 # szelesseg, hosszusag, hatar (km/h, 0 = ismeretlen), irany (-1 = mindket irany), megjegyzes (vesszo nelkul is, vesszovel is jo)
 # Forras: OpenStreetMap (c) OpenStreetMap kozremukodok, ODbL; ORFK cimlista 2025-08; sajto; kezi felvetel; ORFK hivatalos lista 2026-12-29 (29000-197/172-3/2026.KOZA)
@@ -1263,7 +1263,7 @@
 47.811878, 16.209049, 0, -1
 47.620534, 19.198716, 50, -1, Fót - Szabó Dezső út
 47.563451, 19.085835, 50, -1
-47.603563, 19.195049, 50, -1
+47.602883, 19.193667, 50, -1, Fót - Károlyi István utca 44. (Munkácsy M. utcai buszmegállóval szemben)
 46.776900, 17.708373, 50, -1, Balatonlelle - Május 1. utca, Széchenyi utca sarok
 47.170301, 19.503505, 50, -1
 47.564146, 18.399236, 50, -1
