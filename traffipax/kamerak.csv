@@ -1,4 +1,4 @@
-# datum: 2026-12-29 19:17
+# datum: 2026-12-29 19:25
 # (A fenti datumot minden modositaskor ird at, ez latszik a telefonon.) Traffipaxlista a tempomathoz. Uj kamera: egy uj sor a fajl vegere. Uj ESP-program NEM kell hozza.
 # szelesseg, hosszusag, hatar (km/h, 0 = ismeretlen), irany (-1 = mindket irany), megjegyzes (vesszo nelkul is, vesszovel is jo)
 # Forras: OpenStreetMap (c) OpenStreetMap kozremukodok, ODbL; ORFK cimlista 2025-08; sajto; kezi felvetel; ORFK hivatalos lista 2026-12-29 (29000-197/172-3/2026.KOZA)
@@ -693,7 +693,7 @@
 48.120494, 16.420035, 100, -1
 48.437962, 22.747452, 50, -1
 47.182525, 19.325674, 50, -1
-47.520950, 19.038166, 50, -1
+47.520950, 19.038166, 50, -1, Budapest II. kerület - Árpád fejedelem útja
 47.520948, 19.038015, 50, -1
 47.529419, 19.014234, 50, -1, Budapest II. kerület - Zöldlomb utca 24.
 47.546907, 18.939044, 40, -1, Budapest II. kerület - Nagykovácsi út 4.
@@ -776,7 +776,7 @@
 47.482046, 18.819590, 40, -1, Biatorbágy - Szily Kálmán utca 49.
 47.462661, 19.151154, 50, -1
 47.464715, 19.128152, 50, -1
-47.477662, 19.092802, 50, -1
+47.477662, 19.092802, 50, -1, Budapest IX. kerület - Üllői út 90. számmal szemben
 47.570599, 19.048038, 50, -1
 47.945485, 16.102814, 30, -1
 47.570601, 19.048094, 50, -1
@@ -1065,7 +1065,7 @@
 48.019686, 16.299267, 30, -1
 46.866132, 19.645438, 130, -1
 48.113366, 16.282113, 40, -1
-47.647091, 19.466848, 50, -1
+47.647091, 19.466848, 50, -1, Aszód - Pesti út 40/A
 47.666609, 19.687384, 50, -1
 45.835819, 20.469746, 50, -1
 45.835729, 20.470015, 50, -1
@@ -1354,7 +1354,6 @@
 46.686636, 21.115528, 50, -1, Békéscsaba - Dobozi út 85.
 48.099745, 20.734904, 50, -1, Miskolc - Kiss Ernő utca 1.
 48.175134, 20.738949, 50, -1, Sajóbábony - Ipari parkhoz vezető út
-47.519787, 19.038138, 50, -1, Budapest II. kerület - Árpád fejedelem útja (kb. hely)
 47.579086, 19.049105, 70, -1, Budapest III. kerület - Rákóczi utca 1.
 47.602366, 19.068153, 40, -1, Budapest III. kerület - Királyok útja 170.
 47.535500, 19.133300, 50, -1, Budapest XV. kerület - Drégelyvár utca 57–63.
@@ -1430,7 +1429,6 @@
 47.665254, 19.432993, 50, -1, Iklad - Szabadság út – Ötikerházak utca
 47.675478, 19.365760, 50, -1, Vácegres - Községháza, a két buszmegálló között (Bence, 2026-12-27)
 47.670676, 19.308052, 50, -1, Erdőkertes - Fő út 58. (Bence, 2026-12-27)
-47.480500, 19.086000, 50, -1, Budapest - IX. kerület Üllői út 90. számmal szemben (kb. hely)
 47.761806, 18.548778, 50, -1, Nyergesújfalu, Kossuth L. u. 63-65. határán található villanyoszlop 912/7 hrsz
 47.754694, 18.554833, 50, -1, Nyergesújfalu, Munkácsy liget 58. előtti 1912 hrsz. ÚJ OSZLOP
 47.492242, 18.246106, 40, -1, Bokod, Fő utca 25.
@@ -1443,41 +1441,40 @@
 47.641460, 18.517620, 50, -1, Héreg, 1119. sz. főút 12+677 kmsz
 47.695774, 17.638389, 50, -1, Győr 14. sz. főút 1+1005 kmsz jobb oldal (Széchenyi híd)
 48.171256, 20.731228, 50, -1, Sajóbábony - 3792 Sajóbábony, Kossuth út 57.
-46.919000, 19.653000, 50, -1, Kecskemét - Nyíri út 149. ;(Belsőnyír tanya 120.) (kb. hely)
-46.439000, 19.476800, 50, -1, Kiskunhalas - Jókai utca 14 (kb. hely)
-46.439800, 19.481300, 50, -1, Kiskunhalas - Széchenyi utca 48 (kb. hely)
+46.923216, 19.648071, 50, -1, Kecskemét - Nyíri út 149. ;(Belsőnyír tanya 120.)
+46.439027, 19.476287, 50, -1, Kiskunhalas - Jókai utca 14
+46.440740, 19.479763, 50, -1, Kiskunhalas - Széchenyi utca 48
 46.336000, 19.055000, 50, -1, Nemesnádudvar - 54. számú főút 87km+72m (kb. hely)
-45.966000, 18.520000, 50, -1, Bóly - Rákóczi Ferenc utca 15 (kb. hely)
+45.966018, 18.519406, 50, -1, Bóly - Rákóczi Ferenc utca 15
 48.178446, 20.744793, 50, -1, Sajóbábony - A Vörösmarty út folytatása (kb. hely)
-46.404280, 20.308300, 50, -1, Hódmezővásárhely - Nagy András János utca 49 (kb. hely)
-46.215600, 20.494900, 50, -1, Makó - Aradi utca 56 (kb. hely)
-46.217700, 20.476000, 50, -1, Makó - Kossuth utca 35 (kb. hely)
-46.216400, 20.458500, 50, -1, Makó - Ardics utca 11 (kb. hely)
-46.210000, 20.488900, 50, -1, Makó - Kelemen László utca 60 (kb. hely)
-46.275651, 20.343249, 50, -1, Maroslele - Rákóczi utca 21 (kb. hely)
-46.775930, 18.631900, 50, -1, Cece - Köztársaság út 111 (kb. hely)
-46.781000, 18.510000, 50, -1, Igar - Fő út 74 (kb. hely)
+46.404070, 20.305049, 50, -1, Hódmezővásárhely - Nagy András János utca 49
+46.215853, 20.494687, 50, -1, Makó - Aradi utca 56
+46.224042, 20.479681, 50, -1, Makó - Kossuth utca 35
+46.217588, 20.457949, 50, -1, Makó - Ardics utca 11
+46.210730, 20.491539, 50, -1, Makó - Kelemen László utca 60
+46.268361, 20.355377, 50, -1, Maroslele - Rákóczi utca 21
+46.782788, 18.634809, 50, -1, Cece - Köztársaság út 111
+46.780231, 18.510399, 50, -1, Igar - Fő út 74
 47.525018, 21.902244, 50, -1, Vámospércs - Béke utca 27
 47.527036, 21.895785, 50, -1, Vámospércs - Debreceni utca 5
 46.885800, 20.187700, 50, -1, Cserkeszőlő - 44. számú főút 43 + 071 km szelvény
 47.483000, 18.309000, 50, -1, Oroszlány - Mindszenti út 2122/195. hrsz (kb. hely)
 47.576756, 18.402451, 50, -1, Tatabánya - Köztársaság út hrsz: 11380 (kb. hely)
 47.549606, 18.426992, 50, -1, Tatabánya - Dr. Mohi Rezső út, hrsz: 2187/1
-48.150700, 19.739900, 50, -1, Karancslapujtő - Rákóczi út 223 (kb. hely)
-48.178630, 19.670200, 50, -1, Karancskeszi - Marakodi út 36 (kb. hely)
-47.654500, 18.793000, 50, -1, Pilisjászfalu - Kápolna út-Bécsi út krtsz (kb. hely)
+48.146412, 19.745883, 50, -1, Karancslapujtő - Rákóczi út 223
+48.177857, 19.671331, 50, -1, Karancskeszi - Marakodi út 36
+47.653860, 18.793673, 50, -1, Pilisjászfalu - Kápolna út-Bécsi út krtsz
 47.459411, 18.938514, 50, -1, Budaörs - Szivárvány utca 4
-47.625300, 19.528400, 50, -1, Hévízgyörk - Ady Endre utca 105 (kb. hely)
+47.626184, 19.526151, 50, -1, Hévízgyörk - Ady Endre utca 105
 47.558900, 18.728780, 50, -1, Tök - Fő utca - Temető utca kereszteződés (kb. hely)
-47.655310, 19.467200, 50, -1, Aszód - Széchenyi út 28 (kb. hely)
-47.650500, 19.473000, 50, -1, Aszód - Pesti út 40/A (kb. hely)
+47.655338, 19.468739, 50, -1, Aszód - Széchenyi út 28
 47.656493, 19.495529, 50, -1, Aszód - Falujárók útja 15
-47.760300, 22.385800, 50, -1, Vállaj - Béke út 1 (kb. hely)
-47.766400, 22.379700, 50, -1, Vállaj - Báthory út 17 (kb. hely)
+47.758336, 22.386936, 50, -1, Vállaj - Béke út 1
+47.767367, 22.377410, 50, -1, Vállaj - Báthory út 17
 46.617551, 18.849052, 40, -1, Paks - Kishegyi út 12
 46.621930, 18.851800, 30, -1, Paks - Zsíros köz (ESZI Sportcsarnok előtt)
 47.245491, 17.032376, 50, -1, Sitke - Kossuth Lajos utca 83
-46.928320, 16.196500, 50, -1, Alsószölnök - Határ út 1 (kb. hely)
+46.926886, 16.200722, 50, -1, Alsószölnök - Határ út 1
 47.601500, 19.404000, 90, -1, Gödöllő - 3-as út, Incső lakópark bejárata (kb. hely)
 47.246700, 16.592000, 50, -1, Szombathely - Muskátli utca, 8721-es út (kb. hely)
 47.841800, 17.229600, 50, -1, Mosonudvar - 86-os út 186+974 (kb. hely)
