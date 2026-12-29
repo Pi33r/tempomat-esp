@@ -1,4 +1,4 @@
-# datum: 2026-12-29 13:01
+# datum: 2026-12-29 19:04
 # (A fenti datumot minden modositaskor ird at, ez latszik a telefonon.) Traffipaxlista a tempomathoz. Uj kamera: egy uj sor a fajl vegere. Uj ESP-program NEM kell hozza.
 # szelesseg, hosszusag, hatar (km/h, 0 = ismeretlen), irany (-1 = mindket irany), megjegyzes (vesszo nelkul is, vesszovel is jo)
 # Forras: OpenStreetMap (c) OpenStreetMap kozremukodok, ODbL; ORFK cimlista 2025-08; sajto; kezi felvetel; ORFK hivatalos lista 2026-12-29 (29000-197/172-3/2026.KOZA)
@@ -1261,10 +1261,10 @@
 47.973217, 21.978429, 50, -1, Levelek - József Attila utca 39.
 47.809188, 16.218017, 0, -1
 47.811878, 16.209049, 0, -1
-47.620534, 19.198716, 50, -1
+47.620534, 19.198716, 50, -1, Fót - Szabó Dezső út
 47.563451, 19.085835, 50, -1
 47.603563, 19.195049, 50, -1
-46.776900, 17.708373, 50, -1
+46.776900, 17.708373, 50, -1, Balatonlelle - Május 1. utca, Széchenyi utca sarok
 47.170301, 19.503505, 50, -1
 47.564146, 18.399236, 50, -1
 47.012662, 17.959795, 50, -1
@@ -1310,7 +1310,7 @@
 46.759962, 18.636924, 50, -1
 47.458235, 18.939543, 50, -1
 46.689358, 21.082782, 50, -1
-47.234875, 19.139749, 50, -1
+47.234875, 19.139749, 50, -1, Bugyi - Kossuth Lajos utca 151.
 47.224079, 19.165171, 50, -1
 48.128434, 19.760263, 50, -1
 47.322254, 19.050210, 90, -1
@@ -1467,14 +1467,11 @@
 48.178630, 19.670200, 50, -1, Karancskeszi - Marakodi út 36 (kb. hely)
 47.654500, 18.793000, 50, -1, Pilisjászfalu - Kápolna út-Bécsi út krtsz (kb. hely)
 47.459411, 18.938514, 50, -1, Budaörs - Szivárvány utca 4
-47.237200, 19.136900, 50, -1, Bugyi - Kossuth Lajos utca 151 (kb. hely)
 47.625300, 19.528400, 50, -1, Hévízgyörk - Ady Endre utca 105 (kb. hely)
-47.617000, 19.197600, 50, -1, Fót - Szabó Dezső út (kb. hely)
 47.558900, 18.728780, 50, -1, Tök - Fő utca - Temető utca kereszteződés (kb. hely)
 47.655310, 19.467200, 50, -1, Aszód - Széchenyi út 28 (kb. hely)
 47.650500, 19.473000, 50, -1, Aszód - Pesti út 40/A (kb. hely)
 47.656493, 19.495529, 50, -1, Aszód - Falujárók útja 15
-46.774900, 17.711600, 50, -1, Balatonlelle - Május 1. utca (kb. hely)
 47.760300, 22.385800, 50, -1, Vállaj - Béke út 1 (kb. hely)
 47.766400, 22.379700, 50, -1, Vállaj - Báthory út 17 (kb. hely)
 46.617551, 18.849052, 40, -1, Paks - Kishegyi út 12
