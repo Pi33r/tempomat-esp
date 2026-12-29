@@ -1,4 +1,4 @@
-# datum: 2026-12-29 12:40
+# datum: 2026-12-29 13:01
 # (A fenti datumot minden modositaskor ird at, ez latszik a telefonon.) Traffipaxlista a tempomathoz. Uj kamera: egy uj sor a fajl vegere. Uj ESP-program NEM kell hozza.
 # szelesseg, hosszusag, hatar (km/h, 0 = ismeretlen), irany (-1 = mindket irany), megjegyzes (vesszo nelkul is, vesszovel is jo)
 # Forras: OpenStreetMap (c) OpenStreetMap kozremukodok, ODbL; ORFK cimlista 2025-08; sajto; kezi felvetel; ORFK hivatalos lista 2026-12-29 (29000-197/172-3/2026.KOZA)
@@ -462,7 +462,7 @@
 47.841379, 16.235175, 0, -1
 48.088416, 16.324178, 30, -1
 48.088137, 16.318335, 30, -1
-47.252817, 16.970353, 60, -1
+47.252817, 16.970353, 70, -1, Sárvár - 84-es út, 8451-es (ostffyasszonyfai) csomópont
 48.133779, 16.271368, 50, -1
 48.123376, 16.288904, 40, -1
 48.090302, 16.308431, 50, -1
@@ -644,7 +644,7 @@
 47.815843, 16.256821, 30, -1
 47.560041, 18.964973, 50, -1, Budapest II. kerület - Hidegkúti út 128.
 47.555154, 18.948771, 50, -1, Budapest II. kerület - Máriaremetei út 132.
-47.744667, 18.664682, 60, -1
+47.744667, 18.664682, 50, -1, Tát - 117-es és 103-as út csomópontja
 47.433479, 18.909832, 50, -1, Törökbálint - Szent István utca 60.
 47.439181, 18.897035, 40, -1, Törökbálint - Kinizsi Pál utca 15.
 47.444503, 18.910618, 50, -1, Törökbálint - Bajcsy-Zsilinszky utca 62.
@@ -1210,7 +1210,7 @@
 47.606192, 17.082297, 50, -1
 47.590132, 17.096156, 50, -1
 47.513550, 18.824160, 50, -1
-47.512638, 18.810367, 50, -1
+47.512638, 18.810367, 50, -1, Páty - Zsámbéki út (1102)
 47.541832, 18.834877, 50, -1
 47.441840, 19.371057, 50, -1
 47.438725, 19.354901, 50, -1
@@ -1291,7 +1291,7 @@
 47.546848, 19.127241, 50, -1, Budapest XV. kerület - Bánkút utca 49.
 47.438542, 19.094004, 70, -1
 47.316797, 18.922287, 40, -1, Százhalombatta - Vasút utca 58.
-47.228178, 16.655707, 70, -1
+47.228178, 16.655707, 70, -1, Szombathely - 86/87-es út közös szakasza, Csaba utca
 46.823879, 17.904550, 50, -1
 46.831326, 17.900646, 50, -1
 47.027881, 16.595063, 110, -1
@@ -1481,3 +1481,8 @@
 46.621930, 18.851800, 30, -1, Paks - Zsíros köz (ESZI Sportcsarnok előtt)
 47.245491, 17.032376, 50, -1, Sitke - Kossuth Lajos utca 83
 46.928320, 16.196500, 50, -1, Alsószölnök - Határ út 1 (kb. hely)
+47.601500, 19.404000, 90, -1, Gödöllő - 3-as út, Incső lakópark bejárata (kb. hely)
+47.246700, 16.592000, 50, -1, Szombathely - Muskátli utca, 8721-es út (kb. hely)
+47.841800, 17.229600, 50, -1, Mosonudvar - 86-os út 186+974 (kb. hely)
+47.038500, 16.482900, 50, -1, Pinkamindszent - Fő utca (kb. hely)
+47.869160, 17.283310, 50, -1, Mosonmagyaróvár - Kiserdő út (kb. hely; sajtó 2026-09)
